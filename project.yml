@@ -6,6 +6,23 @@ targets:
     platform: iOS
     deploymentTarget: "16.0"
     sources: [Brick, Shared]
+    info:
+      path: Brick/Info.plist
+      properties:
+        CFBundleDisplayName: thip
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: THIP schedule
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Owner
+            LSItemContentTypes: [com.benjaminmizrany.thip.schedule]
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: com.benjaminmizrany.thip.schedule
+            UTTypeDescription: THIP schedule
+            UTTypeConformsTo: [public.data, public.content]
+            UTTypeTagSpecification:
+              public.filename-extension: [thipschedule]
     dependencies:
       - target: TenpReport
         embed: true

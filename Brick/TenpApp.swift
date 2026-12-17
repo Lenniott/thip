@@ -39,6 +39,8 @@ private struct TenpScreen: View {
     @State private var duration = false
     @State private var minutes = 30
     @State private var history = false
+    @State private var incoming: IncomingSchedule?
+    @State private var invalidSchedule = false
     @State private var testingCode = false
     #if DEBUG
     @AppStorage("developerMode") private var developer = false
@@ -51,7 +53,7 @@ private struct TenpScreen: View {
                 Image("TenpLogo").resizable().scaledToFit().frame(width: 54, height: 54)
                     .background(.white, in: RoundedRectangle(cornerRadius: 14)).accessibilityHidden(true)
                 VStack(alignment: .leading) {
-                    Text("thip").font(.title.bold())
+                    Text("THIP").font(.title.bold())
                     Text("Touch humans, ignore phones").font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -120,6 +122,20 @@ private struct TenpScreen: View {
             }.padding(.horizontal, 20).padding(.vertical, 10)
         }
         .background(Color(uiColor: .systemGroupedBackground))
+        .onOpenURL { url in
+            do {
+                incoming = IncomingSchedule(rules: try ScheduleFile.read(url))
+                history = false
+            } catch {
+                invalidSchedule = true
+            }
+        }
+        .sheet(item: $incoming) { ScheduleImport(restrictions: model, rules: $0.rules) }
+        .alert("Cannot open schedule", isPresented: $invalidSchedule) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Ask the sender to share their entire schedule again using the latest version of THIP.")
+        }
         .sheet(isPresented: $settings, onDismiss: {
             if replaceAfterSettings && model.canEdit { register = true }
             replaceAfterSettings = false

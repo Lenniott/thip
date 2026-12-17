@@ -56,7 +56,7 @@ No sign-in. Use a physical iPhone and a compatible MIFARE or ISO 15693 sticker w
 
 - Confirm all three distribution entitlements and App Store signing. Create or verify the iOS record in [App Store Connect](https://appstoreconnect.apple.com/apps) using the main identifier.
 - Confirm the seller, rights, age rating, privacy and export compliance answers with the account holder. Choose manual release for first review.
-- Publish support and privacy pages, including a support contact. Match the in-app policy in Brick/PrivacyPolicy.swift.
+- Publish support and privacy pages, including a support contact. Match the in-app policy in THIP/PrivacyPolicy.swift.
 - Add screenshots from a physical iPhone with no recovery code or private identifiers. Prepare an NFC walkthrough for the reviewer.
 - Test recovery, background schedule start and end, and the countdown with thip closed. Check the device test log for remaining cases.
 - Use Xcode Organizer to validate and upload the signed build, then attach it to the listing and submit for review.

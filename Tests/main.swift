@@ -168,3 +168,34 @@ precondition(TouchTime.decodeReportUnit(Data("45".utf8))?.minutes == 45)
 precondition(TouchTime.decodeReportUnit(Data("0".utf8))?.minutes == 0)
 precondition(restored.accepts(code: "thip recovery code\nDate: 17 Dec 2026\nCode: \(code)"))
 print("Custom units, legacy settings, and thip recovery messages passed.")
+
+func testScheduleSharing() throws {
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".thipschedule")
+    defer { try? FileManager.default.removeItem(at: url) }
+    let original = [Rule(days: [1, 7], start: 1380, end: 60), Rule(enabled: false)]
+    let data = try JSONEncoder().encode(ScheduleFile(original))
+    let object = try JSONSerialization.jsonObject(with: data) as! [String: Any]
+    precondition(Set(object.keys) == ["version", "rules"])
+    for entry in object["rules"] as! [[String: Any]] {
+        precondition(Set(entry.keys) == ["days", "start", "end", "enabled"])
+    }
+    try data.write(to: url)
+    var received = try ScheduleFile.read(url)
+    precondition(received.count == original.count)
+    for i in received.indices {
+        precondition(received[i].id != original[i].id)
+        received[i].id = original[i].id
+    }
+    precondition(received == original)
+    var future = object
+    future["version"] = 2
+    for invalid in [Data("broken".utf8), try JSONSerialization.data(withJSONObject: future),
+                    try JSONEncoder().encode(ScheduleFile([])),
+                    try JSONEncoder().encode(ScheduleFile(original + [Rule(days: [8], enabled: false)])),
+                    Data(repeating: 32, count: 300000)] {
+        try invalid.write(to: url)
+        precondition((try? ScheduleFile.read(url)) == nil)
+    }
+}
+try testScheduleSharing()
+print("Whole schedule sharing and invalid file checks passed.")

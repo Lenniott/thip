@@ -1,9 +1,8 @@
-# thip
+# THIP
 
 Touch humans, ignore phones
 
-Build 10 · Weekly schedules, one NFC sticker, recovery code and delayed recovery. See [device tests](DEVICE-TESTS.md)
-and [PRD](Brick-PRD.md). The weekly windows below supersede the original activation-only milestone 4. All matching is local.
+Build 10 · Weekly schedules, one NFC sticker, recovery code and delayed recovery. See [device tests](DEVICE-TESTS.md). The weekly windows below supersede the original activation-only milestone 4. All matching is local.
 
 ## Weekly schedules
 
@@ -77,7 +76,7 @@ store’s shield settings, independently of the displayed permission.
 
 ## Run from Xcode
 
-1. Open `Brick.xcodeproj` in full Xcode (tested with 27.2). Use the **Brick**
+1. Open `THIP.xcodeproj` in full Xcode (tested with 27.2). Use the **THIP**
    scheme. The project targets iPhone running iOS 16 or later. No simulator,
    additional runtime or package installation is needed.
 2. Connect the unlocked iPhone by USB. Accept Trust and enter the passcode
@@ -86,7 +85,7 @@ store’s shield settings, independently of the displayed permission.
    Developer Mode in Settings → Privacy & Security on the phone, restart and
    confirm. See Apple's [device setup](https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices)
    and [Developer Mode guide](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device).
-3. In the Brick target under Signing & Capabilities, keep automatic signing
+3. In the THIP target under Signing & Capabilities, keep automatic signing
    and Benjamin Mizrany's development team. If necessary sign in under
    Xcode → Settings → Accounts with the Apple account for that team.
 4. Press ⌘R. Show the debug area with ⇧⌘Y and filter the console for
@@ -107,7 +106,7 @@ thip with logs attached. Control-C ends the session.
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 xcrun devicectl list devices
 PHONE='replace-with-physical-device-identifier'
-xcodebuild -project Brick.xcodeproj -scheme Brick -configuration Debug \
+xcodebuild -project THIP.xcodeproj -scheme THIP -configuration Debug \
   -destination "platform=iOS,id=$PHONE" -derivedDataPath DerivedData \
   -allowProvisioningUpdates -allowProvisioningDeviceRegistration build &&
 xcrun devicectl device install app --device "$PHONE" \
@@ -127,7 +126,7 @@ the standalone Swift checks for matching, code verification and persistence.
 
 ```sh
 mkdir -p DerivedData
-xcrun swiftc -D DEBUG Shared/Schedule.swift Shared/TouchTime.swift Brick/Sticker.swift Brick/ActivityLog.swift Tests/main.swift -o DerivedData/StickerTests &&
+xcrun swiftc -D DEBUG Shared/Schedule.swift THIP/ScheduleFile.swift Shared/TouchTime.swift THIP/Sticker.swift THIP/ActivityLog.swift Tests/main.swift -o DerivedData/StickerTests &&
 DerivedData/StickerTests
 ```
 
