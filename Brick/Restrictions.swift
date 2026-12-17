@@ -1,0 +1,321 @@
+import Combine
+import FamilyControls
+import Foundation
+import ManagedSettings
+
+@MainActor
+final class Restrictions: ObservableObject {
+    enum State: String {
+        case clear = "Unlocked"
+        case configured = "Locked"
+        case unknown = "Unknown"
+        case unauthorized = "Not authorised"
+    }
+
+    private let center = AuthorizationCenter.shared
+    private let store = ScheduleStore.shields
+    @Published private(set) var plan = Schedule()
+    @Published private(set) var nextChange: Date?
+    @Published var issue: String?
+    private var lastUpdate = Date.distantPast
+    private var observation: AnyCancellable?
+    @Published private(set) var authorization = AuthorizationStatus.notDetermined
+    @Published private(set) var state = State.unknown
+    @Published private(set) var requesting = false
+    private var cancelled = false
+
+    @Published private(set) var sticker: Sticker?
+    @Published private(set) var shielded = false
+    @Published private(set) var recoveryWorked = false
+    @Published private(set) var storageError = false
+    @Published private(set) var testCode: String?
+    private let file = URL.applicationSupportDirectory.appendingPathComponent("sticker.json")
+
+    var canEdit: Bool { !shielded && !requesting && !storageError }
+
+    init() {
+        do {
+            sticker = try JSONDecoder().decode(Sticker.self, from: Data(contentsOf: file))
+        } catch CocoaError.fileReadNoSuchFile {
+            log("No saved sticker.")
+        } catch {
+            storageError = true
+            log("Cannot read sticker. Restart thip or revoke access in Settings.")
+        }
+        if let sticker { log(sticker.setupComplete ? "Key loaded. Setup complete." : "Key loaded. Recovery test pending.") }
+        reconcile(snapshot: true)
+        observation = center.$authorizationStatus
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.refresh() }
+    }
+
+    var approved: Bool {
+        if #available(iOS 26.4, *), authorization == .approvedWithDataAccess { return true }
+        return authorization == .approved
+    }
+
+    var permission: String {
+        if approved { return "Approved" }
+        if authorization == .notDetermined { return "Not determined" }
+        return authorization == .denied ? "Denied" : "Unknown"
+    }
+
+    func refresh(snapshot: Bool = false) {
+        let previous = (authorization, state)
+        authorization = center.authorizationStatus
+        let apps = store.shield.applicationCategories
+        let web = store.shield.webDomainCategories
+        shielded = apps != nil || web != nil
+        if !approved {
+            state = shielded ? .unknown : .unauthorized
+        } else if apps == .all() && web == .all() {
+            state = .configured
+        } else if apps == nil && web == nil {
+            state = .clear
+        } else {
+            state = .unknown
+        }
+        if snapshot || previous != (authorization, state) {
+            let appPolicy = apps == nil ? "clear" : apps == .all() ? "all" : "other"
+            let webPolicy = web == nil ? "clear" : web == .all() ? "all" : "other"
+            log("Screen Time: \(permission). \(state.rawValue). Apps: \(appPolicy). Web: \(webPolicy).")
+        }
+    }
+
+    func reconcile(snapshot: Bool = false) {
+        do {
+            let previous = plan
+            plan = try ScheduleStore.update()
+            if previous.deadline != nil && plan.deadline == nil {
+                issue = nil
+                log("Recovery wait ended.")
+            }
+            if previous.scheduled != plan.scheduled {
+                log(plan.scheduled ? "Scheduled window active." : "Scheduled window finished.")
+            }
+            updateSummary()
+        } catch {
+            issue = "Couldn’t load your schedule. Reopen thip to retry."
+        }
+        refresh(snapshot: snapshot)
+    }
+
+    private func updateSummary() {
+        let now = Date()
+        lastUpdate = now
+        let spans = plan.windows(near: now)
+        nextChange = plan.current?.end ?? (plan.scheduled ? spans.first { $0.contains(now) }?.upperBound
+            : spans.first { $0.lowerBound > now }?.lowerBound)
+    }
+
+    func tick() {
+        let now = Date()
+        if now >= (plan.deadline ?? .distantFuture) || now >= (nextChange ?? .distantFuture)
+            || now.timeIntervalSince(lastUpdate) >= 60 || now < lastUpdate {
+            reconcile()
+        }
+    }
+
+    func startWait() {
+        do {
+            plan = try ScheduleStore.update(.wait)
+            guard let deadline = plan.deadline else { reconcile(); return }
+            log("Delayed recovery started.")
+            try Monitoring.wake(at: deadline)
+        } catch {
+            issue = plan.deadline == nil ? "Couldn’t start the wait. Try again." :
+                "Your wait is saved. Open thip when the countdown ends to unlock."
+            log("Recovery monitor unavailable.")
+        }
+    }
+
+    func changeRules(_ rules: [Rule]) async -> Bool {
+        refresh()
+        guard canEdit, sticker?.setupComplete == true, rules.allSatisfy({ $0.valid }) else {
+            issue = "Unlock thip and finish sticker setup first."
+            return false
+        }
+        if rules.contains(where: { $0.enabled }), !(await authorise()) {
+            issue = "Screen Time access is required to schedule a lock."
+            return false
+        }
+        do {
+            try Monitoring.install(rules)
+            do {
+                plan = try ScheduleStore.update(rules: rules)
+            } catch {
+                try Monitoring.install(plan.rules)
+                throw error
+            }
+            log("Schedules saved: \(rules.count).")
+            updateSummary()
+            refresh(snapshot: true)
+            return true
+        } catch {
+            log("Schedule save failed: \((error as NSError).code).")
+            issue = "Couldn’t save this schedule. " + error.localizedDescription
+            return false
+        }
+    }
+
+    func enableUsage() async {
+        issue = nil
+        if !(await authorise()) {
+            issue = "Allow thip in Settings → Screen Time to see app usage."
+        }
+    }
+
+    private func authorise() async -> Bool {
+        if !approved {
+            requesting = true
+            cancelled = false
+            defer { requesting = false }
+            log("Requesting individual access.")
+            do {
+                try await center.requestAuthorization(for: .individual)
+            } catch {
+                refresh()
+                log("Access failed: error \((error as NSError).code)")
+                return false
+            }
+            refresh()
+            guard !cancelled, !Task.isCancelled else { log("Lock cancelled."); return false }
+            guard approved else {
+                log("Access unavailable. Check Settings and retry.")
+                return false
+            }
+        }
+        return true
+    }
+
+    func lock(minutes: Int? = nil) async {
+        issue = nil
+        refresh()
+        log(sticker?.setupComplete == true ? "Lock requested." : "Recovery test lock requested.")
+        guard canEdit, sticker != nil else { log("Lock unavailable."); return }
+        recoveryWorked = false
+        guard await authorise(), canEdit else {
+            issue = "Couldn’t start the lock. Check Screen Time permission."
+            return
+        }
+        log("Requesting app and website shields.")
+        do {
+            if let minutes, sticker?.setupComplete == true {
+                let end = Date.now.addingTimeInterval(Double(minutes) * 60)
+                try Monitoring.wake(at: end, manual: true)
+                plan = try ScheduleStore.update(.timed(end))
+            } else if sticker?.setupComplete == false {
+                plan = try ScheduleStore.update(.lock)
+            } else {
+                return
+            }
+            updateSummary()
+        } catch {
+            issue = "Couldn’t save the lock. Please retry."
+        }
+        refresh()
+        if state != .configured {
+            log("Could not confirm both settings. Use your sticker or code.")
+        }
+    }
+
+    private func save(_ value: Sticker) -> Bool {
+        do {
+            var directory = file.deletingLastPathComponent()
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            var options = URLResourceValues()
+            options.isExcludedFromBackup = true
+            try directory.setResourceValues(options)
+            try JSONEncoder().encode(value).write(to: file, options: [.atomic, .completeFileProtection])
+            sticker = value
+            recoveryWorked = false
+            return true
+        } catch {
+            log("Could not save sticker. Try again before locking.")
+            return false
+        }
+    }
+
+    func register(_ key: Sticker) -> Bool {
+        refresh()
+        guard canEdit, !key.setupComplete else { return false }
+        let replacing = sticker != nil
+        var ready = key
+        ready.setupComplete = true
+        guard save(ready) else { return false }
+        testCode = nil
+        log(replacing ? "Sticker and recovery code replaced." : "Sticker and recovery code saved.")
+        return true
+    }
+
+    func startRecoveryGuide(code: String) {
+        refresh()
+        guard canEdit, var key = sticker, key.accepts(code: code) else { return }
+        key.setupComplete = false
+        if save(key) { testCode = code }
+        else { issue = "Couldn’t start the test. Your sticker is saved." }
+    }
+
+    func finishRecoveryGuide() {
+        refresh()
+        guard canEdit, var key = sticker, !key.setupComplete else { return }
+        key.setupComplete = true
+        if save(key) {
+            testCode = nil
+            issue = nil
+        } else { issue = "Couldn’t finish setup. Try again." }
+    }
+
+    func scan(_ identity: Data) -> String? {
+        refresh()
+        guard shielded, sticker?.matches(identity) == true else {
+            log("Unlock rejected. No match for active lock.")
+            return "Sticker does not match the active lock."
+        }
+        log("Unlock sticker matched.")
+        clear()
+        return shielded ? "Could not unlock. Try again or use recovery." : nil
+    }
+
+    func recover(_ code: String) -> Bool {
+        refresh()
+        guard shielded, sticker?.accepts(code: code) == true else {
+            log("Recovery code rejected.")
+            return false
+        }
+        log("Recovery code accepted.")
+        clear()
+        recoveryWorked = !shielded && sticker?.setupComplete == false
+        if recoveryWorked { testCode = nil }
+        return !shielded
+    }
+
+    func manualUnlock() {
+        log("Manual setup unlock requested.")
+        guard !storageError, !plan.scheduled, sticker?.setupComplete != true else { return }
+        clear()
+    }
+
+    private func clear() {
+        cancelled = true
+        issue = nil
+        log("Clearing app and website shields.")
+        do {
+            plan = try ScheduleStore.update(.unlock)
+            updateSummary()
+        } catch {
+            store.clearAllSettings()
+            issue = "Your schedule could not be updated. Check access before continuing."
+        }
+        refresh()
+        if store.shield.applicationCategories != nil || store.shield.webDomainCategories != nil {
+            log("Settings still present. Revoke thip’s Screen Time access.")
+        } else {
+            log("thip’s shield settings are clear.")
+        }
+    }
+
+    private func log(_ message: String) {
+        ActivityLog.shared.record(message)
+    }
+}
