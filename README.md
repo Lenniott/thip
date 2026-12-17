@@ -86,7 +86,7 @@ store’s shield settings, independently of the displayed permission.
    confirm. See Apple's [device setup](https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices)
    and [Developer Mode guide](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device).
 3. In the THIP target under Signing & Capabilities, keep automatic signing
-   and Benjamin Mizrany's development team. If necessary sign in under
+   and the development team. If necessary sign in under
    Xcode → Settings → Accounts with the Apple account for that team.
 4. Press ⌘R. Show the debug area with ⇧⌘Y and filter the console for
    `thip launched`. Check the build number below the on-device activity log.
@@ -112,7 +112,7 @@ xcodebuild -project THIP.xcodeproj -scheme THIP -configuration Debug \
 xcrun devicectl device install app --device "$PHONE" \
   DerivedData/Build/Products/Debug-iphoneos/tenp.app &&
 DEVICECTL_CHILD_OS_ACTIVITY_DT_MODE=YES xcrun devicectl device process launch \
-  --device "$PHONE" --terminate-existing --console com.benjaminmizrany.tenp.b126eb4fc
+  --device "$PHONE" --terminate-existing --console com.{name}.tenp.b126eb4fc
 ```
 
 The Xcode project is ready to open. To change project settings permanently,
@@ -136,3 +136,4 @@ With thip unlocked, tap **Settings → Test sticker** and hold the top edge of t
 against the registered sticker. This checks the saved key without replacing
 it or changing shields. If no sticker is detected, try a non-metal surface.
 For use directly on metal, choose a [ferrite-backed on-metal NFC sticker](https://learn.seritag.com/learn/using-nfc/on-metal-nfc-tags).
+

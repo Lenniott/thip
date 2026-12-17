@@ -2,3 +2,19 @@
 xcuserdata/
 DerivedData/
 *.xcuserstate
+APPLE-DEPLOY.local.md
+# Build / distribution artifacts (anywhere)
+build/
+*.ipa
+*.xcarchive
+*.dSYM
+*.dSYM.zip
+
+# Signing secrets (if they ever appear locally)
+*.mobileprovision
+*.p12
+*.p8
+AuthKey_*.p8
+
+# Local IDE (optional)
+.cursor/
