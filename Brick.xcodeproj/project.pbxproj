@@ -22,17 +22,20 @@
 		5B64B9022EEF9335296B826B /* History.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4927F5E4D8B2269312C93F92 /* History.swift */; };
 		65B4A71DA18202CBBD050722 /* TouchTime.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD8CC4C718F0F029CDFBB8E8 /* TouchTime.swift */; };
 		74BFDCB064D987B75E5C72C8 /* TouchTime.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD8CC4C718F0F029CDFBB8E8 /* TouchTime.swift */; };
+		7D3DD5FAB67D8555F7494710 /* TenpReminder.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 201BCAB26968A904E0851C25 /* TenpReminder.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		8418C26548ACBFAD6174B915 /* TouchTime.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD8CC4C718F0F029CDFBB8E8 /* TouchTime.swift */; };
 		86DF22BAA75A2366D7874D20 /* TouchSetup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B9A4BB5C64642E96314AD3C /* TouchSetup.swift */; };
 		8BFEB525745588BCD0453457 /* TenpMonitor.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1BB4A3828E8800B0CD38BB8A /* TenpMonitor.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		8F61CF81281BEF92DCD9F8A4 /* ScheduleStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77CE57363694F31554A112B7 /* ScheduleStore.swift */; };
 		9268F30E91DBB5FCF0D765CB /* ScheduleStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77CE57363694F31554A112B7 /* ScheduleStore.swift */; };
 		93B448F089CD6D5365AAC841 /* ScheduleStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77CE57363694F31554A112B7 /* ScheduleStore.swift */; };
+		9A1714F7CE5D13B6CE2F88E8 /* TouchTime.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD8CC4C718F0F029CDFBB8E8 /* TouchTime.swift */; };
 		9CF9DCA972324E7E26E3ED6B /* Placement.swift in Sources */ = {isa = PBXBuildFile; fileRef = F171F440E7DAA43E9B223B19 /* Placement.swift */; };
 		AB986D13ABE36A7A96FE6160 /* Schedule.swift in Sources */ = {isa = PBXBuildFile; fileRef = B19CA7AA2EEC83C228DD42A3 /* Schedule.swift */; };
 		B01BB958E37F1F3A54DA896B /* Registration.swift in Sources */ = {isa = PBXBuildFile; fileRef = C98D329E2A4A030E185B14BC /* Registration.swift */; };
 		B222377927215CDFB2D5F03A /* Monitoring.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F9605F99E17B4CF0F8CA56D /* Monitoring.swift */; };
 		B2F9DB438DC3D129F330779D /* TouchTime.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD8CC4C718F0F029CDFBB8E8 /* TouchTime.swift */; };
+		CCE727CC2B2BAD116AA07E69 /* Reminder.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1CF1CEA896EFFE6EF278E04 /* Reminder.swift */; };
 		D3CA150F07EF2244B4C8D40C /* ActivityLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A3ADE9FDA39C25A6D6E5AFD /* ActivityLog.swift */; };
 		E00B5577CC4B4819054076B1 /* Monitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5222846C7C4E93D9BB3029BA /* Monitor.swift */; };
 		E14F4B2A30344960B05A67FE /* TenpSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = A535FEC7469F4EA30627AF33 /* TenpSettings.swift */; };
@@ -57,6 +60,13 @@
 			remoteGlobalIDString = 3F72E424DDB511B2A7DD174C;
 			remoteInfo = TenpShield;
 		};
+		B130C28B09D2C9FC4E6413AF /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8541A11882C2C52C4BBF99CC /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B1076A38C7A2F9DDACED5713;
+			remoteInfo = TenpReminder;
+		};
 		ECAD53613C845EC89D5D8BB7 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 8541A11882C2C52C4BBF99CC /* Project object */;
@@ -73,6 +83,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
+				7D3DD5FAB67D8555F7494710 /* TenpReminder.appex in Embed Foundation Extensions */,
 				2CCC90CB24C7DC33DCAF278F /* TenpShield.appex in Embed Foundation Extensions */,
 				8BFEB525745588BCD0453457 /* TenpMonitor.appex in Embed Foundation Extensions */,
 			);
@@ -97,7 +108,9 @@
 		1B0F3815C43FB9ED1F3EA07B /* Shield.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Shield.entitlements; sourceTree = "<group>"; };
 		1B9A4BB5C64642E96314AD3C /* TouchSetup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TouchSetup.swift; sourceTree = "<group>"; };
 		1BB4A3828E8800B0CD38BB8A /* TenpMonitor.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = TenpMonitor.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		201BCAB26968A904E0851C25 /* TenpReminder.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = TenpReminder.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		27E4E591485BB93AF10C2791 /* TenpReport.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.extensionkit-extension"; includeInIndex = 0; path = TenpReport.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		2A258D57C008DE5C6ACAC0C3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		3F9605F99E17B4CF0F8CA56D /* Monitoring.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Monitoring.swift; sourceTree = "<group>"; };
 		4662230937769D74D7EB9144 /* Sticker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sticker.swift; sourceTree = "<group>"; };
 		48191F6E9D7314CFB80297B1 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -127,6 +140,7 @@
 		E5012740C50E9E1C3FE3DC7A /* TenpApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TenpApp.swift; sourceTree = "<group>"; };
 		E7786BCB2C2C6B9642EB1BF2 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		F171F440E7DAA43E9B223B19 /* Placement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Placement.swift; sourceTree = "<group>"; };
+		F1CF1CEA896EFFE6EF278E04 /* Reminder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Reminder.swift; sourceTree = "<group>"; };
 		F3D103EE258553DB6A2AEBB5 /* Report.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Report.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -146,6 +160,7 @@
 			children = (
 				7FC2BDB0026E1B427CBF75F7 /* tenp.app */,
 				1BB4A3828E8800B0CD38BB8A /* TenpMonitor.appex */,
+				201BCAB26968A904E0851C25 /* TenpReminder.appex */,
 				27E4E591485BB93AF10C2791 /* TenpReport.appex */,
 				AE341101A0CA66BD726BAF63 /* TenpShield.appex */,
 			);
@@ -160,6 +175,7 @@
 				40559519CF9D23B23565DBAD /* Report */,
 				FD1C8247B8FAAFC3FF1C48E4 /* Shared */,
 				556914A8F8199471616B680E /* Shield */,
+				D3E25FAE25D84712903E7A73 /* ShieldConfiguration */,
 				2324578DF2E090B8BE18DA40 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -210,6 +226,15 @@
 			path = Brick;
 			sourceTree = "<group>";
 		};
+		D3E25FAE25D84712903E7A73 /* ShieldConfiguration */ = {
+			isa = PBXGroup;
+			children = (
+				2A258D57C008DE5C6ACAC0C3 /* Info.plist */,
+				F1CF1CEA896EFFE6EF278E04 /* Reminder.swift */,
+			);
+			path = ShieldConfiguration;
+			sourceTree = "<group>";
+		};
 		FD1C8247B8FAAFC3FF1C48E4 /* Shared */ = {
 			isa = PBXGroup;
 			children = (
@@ -236,6 +261,7 @@
 			);
 			dependencies = (
 				01B6606F236F6A9D77EBA922 /* PBXTargetDependency */,
+				F3CE5D4EE47C523BF17F402D /* PBXTargetDependency */,
 				36AD157C8D0D1033D4ED9F7C /* PBXTargetDependency */,
 				A4D9D7B2632620CC5EAAC3AD /* PBXTargetDependency */,
 			);
@@ -297,6 +323,23 @@
 			productReference = 27E4E591485BB93AF10C2791 /* TenpReport.appex */;
 			productType = "com.apple.product-type.extensionkit-extension";
 		};
+		B1076A38C7A2F9DDACED5713 /* TenpReminder */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6C3A32F4EB2C67BCA937D5E4 /* Build configuration list for PBXNativeTarget "TenpReminder" */;
+			buildPhases = (
+				E3C8DC24E6DF1B3096523ABD /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TenpReminder;
+			packageProductDependencies = (
+			);
+			productName = TenpReminder;
+			productReference = 201BCAB26968A904E0851C25 /* TenpReminder.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -322,6 +365,10 @@
 						DevelopmentTeam = 988446UJ7B;
 						ProvisioningStyle = Automatic;
 					};
+					B1076A38C7A2F9DDACED5713 = {
+						DevelopmentTeam = 988446UJ7B;
+						ProvisioningStyle = Automatic;
+					};
 				};
 			};
 			buildConfigurationList = 7DADC8C148AC0847C8086068 /* Build configuration list for PBXProject "Brick" */;
@@ -341,6 +388,7 @@
 				3C7F23EB15690F148AD66920 /* Brick */,
 				48FE6016B343D8E666064345 /* TenpMonitor */,
 				3F72E424DDB511B2A7DD174C /* TenpShield */,
+				B1076A38C7A2F9DDACED5713 /* TenpReminder */,
 				A8922D6511B817447F034E41 /* TenpReport */,
 			);
 		};
@@ -376,6 +424,15 @@
 			files = (
 				8418C26548ACBFAD6174B915 /* TouchTime.swift in Sources */,
 				3B55948120B03D067E49CCE8 /* Usage.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E3C8DC24E6DF1B3096523ABD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CCE727CC2B2BAD116AA07E69 /* Reminder.swift in Sources */,
+				9A1714F7CE5D13B6CE2F88E8 /* TouchTime.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -433,6 +490,11 @@
 			target = 48FE6016B343D8E666064345 /* TenpMonitor */;
 			targetProxy = ECAD53613C845EC89D5D8BB7 /* PBXContainerItemProxy */;
 		};
+		F3CE5D4EE47C523BF17F402D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B1076A38C7A2F9DDACED5713 /* TenpReminder */;
+			targetProxy = B130C28B09D2C9FC4E6413AF /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
@@ -441,7 +503,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = Monitor/Monitor.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 25;
+				CURRENT_PROJECT_VERSION = 29;
 				DEVELOPMENT_TEAM = 988446UJ7B;
 				INFOPLIST_FILE = Monitor/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
@@ -464,7 +526,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = Report/Report.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 25;
+				CURRENT_PROJECT_VERSION = 29;
 				DEVELOPMENT_TEAM = 988446UJ7B;
 				INFOPLIST_FILE = Report/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
@@ -480,6 +542,29 @@
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
+		};
+		39079128020242883501ABB6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Shield/Shield.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 29;
+				DEVELOPMENT_TEAM = 988446UJ7B;
+				INFOPLIST_FILE = ShieldConfiguration/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.benjaminmizrany.tenp.b126eb4fc.reminder;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
 		};
 		47A3A323D20D34DB6D372DB5 /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -551,7 +636,7 @@
 				CODE_SIGN_ENTITLEMENTS = Brick/Brick.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 25;
+				CURRENT_PROJECT_VERSION = 29;
 				DEVELOPMENT_TEAM = 988446UJ7B;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Brick/Info.plist;
@@ -638,7 +723,7 @@
 				CODE_SIGN_ENTITLEMENTS = Brick/Brick.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 25;
+				CURRENT_PROJECT_VERSION = 29;
 				DEVELOPMENT_TEAM = 988446UJ7B;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Brick/Info.plist;
@@ -667,7 +752,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = Shield/Shield.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 25;
+				CURRENT_PROJECT_VERSION = 29;
 				DEVELOPMENT_TEAM = 988446UJ7B;
 				INFOPLIST_FILE = Shield/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
@@ -685,12 +770,35 @@
 			};
 			name = Release;
 		};
+		8DFDDDD37D4D67D01B1DD0BB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Shield/Shield.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 29;
+				DEVELOPMENT_TEAM = 988446UJ7B;
+				INFOPLIST_FILE = ShieldConfiguration/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.benjaminmizrany.tenp.b126eb4fc.reminder;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
 		A3CB96FF70A3A9D07936CB24 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = Report/Report.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 25;
+				CURRENT_PROJECT_VERSION = 29;
 				DEVELOPMENT_TEAM = 988446UJ7B;
 				INFOPLIST_FILE = Report/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
@@ -712,7 +820,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = Shield/Shield.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 25;
+				CURRENT_PROJECT_VERSION = 29;
 				DEVELOPMENT_TEAM = 988446UJ7B;
 				INFOPLIST_FILE = Shield/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
@@ -735,7 +843,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = Monitor/Monitor.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 25;
+				CURRENT_PROJECT_VERSION = 29;
 				DEVELOPMENT_TEAM = 988446UJ7B;
 				INFOPLIST_FILE = Monitor/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
@@ -761,6 +869,15 @@
 			buildConfigurations = (
 				2FF3EAEBDF61D6B5AFCF891B /* Debug */,
 				A3CB96FF70A3A9D07936CB24 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		6C3A32F4EB2C67BCA937D5E4 /* Build configuration list for PBXNativeTarget "TenpReminder" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8DFDDDD37D4D67D01B1DD0BB /* Debug */,
+				39079128020242883501ABB6 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

@@ -39,12 +39,12 @@ private extension Rule {
 
 struct Schedules: View {
     @ObservedObject var restrictions: Restrictions
-    @State private var editing: Rule?
+    let edit: (Rule) -> Void
 
     var body: some View {
         Section {
             ForEach(restrictions.plan.rules) { rule in
-                Button { editing = rule } label: {
+                Button { edit(rule) } label: {
                     HStack {
                         ScheduleRow(rule: rule)
                         Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
@@ -52,7 +52,7 @@ struct Schedules: View {
                 }
                 .buttonStyle(.plain)
             }
-            Button { editing = Rule() } label: {
+            Button { edit(Rule()) } label: {
                 Label("Add schedule", systemImage: "plus")
             }
             if !restrictions.plan.rules.isEmpty {
@@ -62,13 +62,10 @@ struct Schedules: View {
             }
         }
         .disabled(!restrictions.canEdit)
-        .sheet(item: $editing) { rule in
-            RuleEditor(restrictions: restrictions, rule: rule)
-        }
     }
 }
 
-private struct RuleEditor: View {
+struct RuleEditor: View {
     @ObservedObject var restrictions: Restrictions
     @State var rule: Rule
     @State private var saving = false

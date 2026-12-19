@@ -26,11 +26,18 @@ struct TouchTime: Codable, Equatable {
         return cleaned.isEmpty ? "Touch" : cleaned
     }
 
+    static let generalReminder = "You set this time aside for yourself. What would you like to do instead?"
+
     struct ReportUnit: Codable {
         let minutes: Int
         let name: String
 
         var unitName: String { TouchTime.displayName(name) }
+
+        var reminder: String {
+            guard minutes > 0 else { return TouchTime.generalReminder }
+            return "You wanted more time for \(unitName). Why not do that now?"
+        }
     }
 
     var reportUnit: ReportUnit { ReportUnit(minutes: minutes, name: unitName) }
@@ -53,10 +60,12 @@ struct TouchTime: Codable, Equatable {
         return ReportUnit(minutes: minutes, name: "Touch")
     }
 
+    static var savedReportUnit: ReportUnit? {
+        guard let file, let data = try? Data(contentsOf: file) else { return nil }
+        return decodeReportUnit(data)
+    }
+
     static var currentReportUnit: ReportUnit {
-        if let file, let data = try? Data(contentsOf: file), let unit = decodeReportUnit(data) {
-            return unit
-        }
-        return baseline.reportUnit
+        savedReportUnit ?? baseline.reportUnit
     }
 }

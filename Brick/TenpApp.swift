@@ -39,6 +39,7 @@ private struct TenpScreen: View {
     @State private var duration = false
     @State private var minutes = 30
     @State private var history = false
+    @State private var editingSchedule: Rule?
     @State private var incoming: IncomingSchedule?
     @State private var invalidSchedule = false
     @State private var testingCode = false
@@ -69,6 +70,8 @@ private struct TenpScreen: View {
                 if isTestingRecovery {
                     recoveryGuide
                 } else if model.shielded {
+                    Text(TouchTime.savedReportUnit?.reminder ?? TouchTime.generalReminder)
+                        .font(.headline)
                     AttemptRows(counts: model.plan.current?.counts ?? [:])
                 } else if model.sticker?.setupComplete == true {
                     if model.approved {
@@ -98,7 +101,7 @@ private struct TenpScreen: View {
                     if history {
                         History(sessions: model.plan.sessions ?? [])
                     } else {
-                        Schedules(restrictions: model)
+                        Schedules(restrictions: model) { editingSchedule = $0 }
                     }
                 }
                 #if DEBUG
@@ -131,6 +134,9 @@ private struct TenpScreen: View {
             }
         }
         .sheet(item: $incoming) { ScheduleImport(restrictions: model, rules: $0.rules) }
+        .sheet(item: $editingSchedule) { rule in
+            RuleEditor(restrictions: model, rule: rule)
+        }
         .alert("Cannot open schedule", isPresented: $invalidSchedule) {
             Button("OK", role: .cancel) {}
         } message: {
@@ -181,6 +187,7 @@ private struct TenpScreen: View {
         .onReceive(clock) { _ in if phase == .active { model.tick() } }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in model.reconcile() }
         .onChange(of: model.shielded) { locked in
+            if locked { editingSchedule = nil }
             settings = false
             touchIntro = false
             register = false
