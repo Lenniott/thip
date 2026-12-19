@@ -5,6 +5,7 @@ import ManagedSettings
 
 struct AttemptRows: View {
     let counts: [Attempt: Int]
+    @ScaledMetric(relativeTo: .headline) private var categoryHeight = 36.0
 
     var body: some View {
         Section("Blocked attempts · shield taps") {
@@ -18,9 +19,9 @@ struct AttemptRows: View {
                     if case .category(let data) = item.key,
                        let token = try? JSONDecoder().decode(ActivityCategoryToken.self, from: data) {
                         NavigationLink {
-                            VStack(alignment: .leading, spacing: 18) {
-                                row.font(.headline)
-                                Text("iOS reported these taps for the whole category. Individual app counts are unavailable.")
+                            VStack(alignment: .leading, spacing: 12) {
+                                row.font(.headline).frame(height: categoryHeight)
+                                Text("iOS counts taps for the whole category, not individual apps.")
                                     .font(.subheadline).foregroundStyle(.secondary)
                                 Text("Apps used · Last 7 days").font(.headline)
                                 WeeklyUsage(category: token)

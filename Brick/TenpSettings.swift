@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct TenpSettings: View {
     @ObservedObject var model: Restrictions
@@ -70,7 +71,7 @@ struct CodeEntry: View {
     @ObservedObject var model: Restrictions
     var testing = false
     @State private var code = ""
-    @State private var failed = false
+    @State private var errorMessage: String?
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         Form {
@@ -78,20 +79,26 @@ struct CodeEntry: View {
                 Text("Paste or type your code to finish the test.")
             }
             SecureField("Recovery code", text: $code).keyboardType(model.sticker?.numeric == true ? .numberPad : .default).autocorrectionDisabled().textInputAutocapitalization(.characters)
-            PasteButton(payloadType: String.self) { items in
-                if let text = items.first {
-                    code = text
-                    failed = false
+            Button {
+                guard let text = UIPasteboard.general.string,
+                      !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                    errorMessage = "No text to paste. Copy your saved recovery code or type it above."
+                    return
                 }
+                code = text
+                errorMessage = nil
+            } label: {
+                Label("Paste recovery code", systemImage: "doc.on.clipboard")
             }
             Button(testing ? "Verify and unlock" : "Unlock") {
-                failed = !model.recover(code)
-                if !failed {
-                    code = ""
-                    dismiss()
+                guard model.recover(code) else {
+                    errorMessage = "Couldn’t unlock. Check the code and retry."
+                    return
                 }
+                code = ""
+                dismiss()
             }.disabled(code.isEmpty)
-            if failed { Text("Couldn’t unlock. Check the code and retry.") }
+            if let errorMessage { Text(errorMessage) }
         }
         .navigationTitle("Recovery code")
         .toolbar {

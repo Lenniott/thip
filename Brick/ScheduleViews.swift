@@ -1,4 +1,17 @@
 import SwiftUI
+import UniformTypeIdentifiers
+
+extension ScheduleFile: Transferable {
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(exportedContentType: UTType(exportedAs: "com.benjaminmizrany.thip.schedule")) { file in
+            let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            let url = directory.appendingPathComponent("THIP.thipschedule")
+            try JSONEncoder().encode(file).write(to: url)
+            return SentTransferredFile(url)
+        }
+    }
+}
 
 private let weekdays = [2, 3, 4, 5, 6, 7, 1]
 
@@ -26,36 +39,33 @@ private extension Rule {
 
 struct Schedules: View {
     @ObservedObject var restrictions: Restrictions
-    @State private var editing: Rule?
+    let edit: (Rule) -> Void
 
     var body: some View {
         Section {
             ForEach(restrictions.plan.rules) { rule in
-                Button { editing = rule } label: {
+                Button { edit(rule) } label: {
                     HStack {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(rule.hours).font(.headline).foregroundStyle(.primary)
-                            Text(rule.summary).font(.subheadline).foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        if !rule.enabled { Text("Off").foregroundStyle(.secondary) }
+                        ScheduleRow(rule: rule)
                         Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
                     }
                 }
                 .buttonStyle(.plain)
             }
-            Button { editing = Rule() } label: {
+            Button { edit(Rule()) } label: {
                 Label("Add schedule", systemImage: "plus")
+            }
+            if !restrictions.plan.rules.isEmpty {
+                ShareLink(item: ScheduleFile(restrictions.plan.rules), preview: SharePreview("THIP schedule")) {
+                    Label("Share entire schedule", systemImage: "square.and.arrow.up")
+                }
             }
         }
         .disabled(!restrictions.canEdit)
-        .sheet(item: $editing) { rule in
-            RuleEditor(restrictions: restrictions, rule: rule)
-        }
     }
 }
 
-private struct RuleEditor: View {
+struct RuleEditor: View {
     @ObservedObject var restrictions: Restrictions
     @State var rule: Rule
     @State private var saving = false
@@ -128,6 +138,71 @@ private struct RuleEditor: View {
         Task {
             if await restrictions.changeRules(rules) { dismiss() }
             saving = false
+        }
+    }
+}
+
+private struct ScheduleRow: View {
+    let rule: Rule
+
+    var body: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(rule.hours).font(.headline).foregroundStyle(.primary)
+                Text(rule.summary).font(.subheadline).foregroundStyle(.secondary)
+            }
+            Spacer()
+            if !rule.enabled { Text("Off").foregroundStyle(.secondary) }
+        }
+    }
+}
+
+struct IncomingSchedule: Identifiable {
+    let id = UUID()
+    let rules: [Rule]
+}
+
+struct ScheduleImport: View {
+    @ObservedObject var restrictions: Restrictions
+    let rules: [Rule]
+    @Environment(\.dismiss) private var dismiss
+    @State private var saving = false
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    ForEach(rules) { ScheduleRow(rule: $0) }
+                } footer: {
+                    Text("Times use your local clock. Active times lock immediately. Your touch unit, sticker and history stay yours.")
+                }
+                Section {
+                    Button(restrictions.plan.rules.isEmpty ? "Use schedule" : "Replace my entire schedule") {
+                        saving = true
+                        restrictions.issue = nil
+                        Task {
+                            if await restrictions.changeRules(rules) { dismiss() }
+                            saving = false
+                        }
+                    }
+                    .disabled(!restrictions.canEdit || restrictions.sticker?.setupComplete != true)
+                } footer: {
+                    if restrictions.shielded || restrictions.sticker?.setupComplete != true {
+                        Text("Unlock THIP and finish sticker setup before importing.")
+                    } else if let issue = restrictions.issue {
+                        Text(issue).foregroundStyle(.red)
+                    }
+                }
+            }
+            .navigationTitle("Shared schedule")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+            }
+            .disabled(saving)
+            .interactiveDismissDisabled(saving)
         }
     }
 }

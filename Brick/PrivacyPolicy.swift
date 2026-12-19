@@ -11,7 +11,7 @@ struct PrivacyPolicy: View {
                 Text("When you start a scan, thip reads the sticker’s identifier. During setup a protected local draft holds the code until you save or discard it. After saving, thip stores your sticker name and one-way hashes of the identifier and recovery code. It doesn’t write to the sticker.")
             }
             Section("Custom units") {
-                Text("Your timings and unit name are saved locally. The Screen Time report receives the unit name and total duration. Open your unit in Settings to remove them.")
+                Text("Your timings and unit name are saved locally. The Screen Time report receives the unit name and total duration. The name also appears on restriction screens. Open your unit in Settings to remove them.")
             }
             Section("App usage") {
                 Text("A Screen Time report shows time spent in apps over the last seven days. thip doesn’t store this usage report in your lock history.")

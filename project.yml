@@ -6,8 +6,28 @@ targets:
     platform: iOS
     deploymentTarget: "16.0"
     sources: [Brick, Shared]
+    info:
+      path: Brick/Info.plist
+      properties:
+        CFBundleDisplayName: thip
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        LSSupportsOpeningDocumentsInPlace: false
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: THIP schedule
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Owner
+            LSItemContentTypes: [com.benjaminmizrany.thip.schedule]
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: com.benjaminmizrany.thip.schedule
+            UTTypeDescription: THIP schedule
+            UTTypeConformsTo: [public.data, public.content]
+            UTTypeTagSpecification:
+              public.filename-extension: [thipschedule]
     dependencies:
       - target: TenpReport
+        embed: true
+      - target: TenpReminder
         embed: true
       - target: TenpShield
         embed: true
@@ -31,7 +51,7 @@ targets:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         MARKETING_VERSION: "0.1"
-        CURRENT_PROJECT_VERSION: "25"
+        CURRENT_PROJECT_VERSION: "29"
         SWIFT_VERSION: "5.0"
   TenpMonitor:
     type: app-extension
@@ -55,7 +75,7 @@ targets:
         CODE_SIGN_ENTITLEMENTS: Monitor/Monitor.entitlements
         TARGETED_DEVICE_FAMILY: "1"
         MARKETING_VERSION: "0.1"
-        CURRENT_PROJECT_VERSION: "25"
+        CURRENT_PROJECT_VERSION: "29"
         SWIFT_VERSION: "5.0"
         SKIP_INSTALL: YES
   TenpShield:
@@ -80,7 +100,32 @@ targets:
         CODE_SIGN_ENTITLEMENTS: Shield/Shield.entitlements
         TARGETED_DEVICE_FAMILY: "1"
         MARKETING_VERSION: "0.1"
-        CURRENT_PROJECT_VERSION: "25"
+        CURRENT_PROJECT_VERSION: "29"
+        SWIFT_VERSION: "5.0"
+        SKIP_INSTALL: YES
+  TenpReminder:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources: [ShieldConfiguration, Shared/TouchTime.swift]
+    info:
+      path: ShieldConfiguration/Info.plist
+      properties:
+        CFBundleDisplayName: THIP reminder
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.ManagedSettingsUI.shield-configuration-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).Reminder
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.benjaminmizrany.tenp.b126eb4fc.reminder
+        DEVELOPMENT_TEAM: 988446UJ7B
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_ENTITLEMENTS: Shield/Shield.entitlements
+        TARGETED_DEVICE_FAMILY: "1"
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "29"
         SWIFT_VERSION: "5.0"
         SKIP_INSTALL: YES
   TenpReport:
@@ -104,7 +149,7 @@ targets:
         CODE_SIGN_ENTITLEMENTS: Report/Report.entitlements
         TARGETED_DEVICE_FAMILY: "1"
         MARKETING_VERSION: "0.1"
-        CURRENT_PROJECT_VERSION: "25"
+        CURRENT_PROJECT_VERSION: "29"
         SWIFT_VERSION: "5.0"
         SKIP_INSTALL: YES
 schemes:

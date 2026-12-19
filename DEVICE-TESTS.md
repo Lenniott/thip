@@ -5,9 +5,9 @@
 | Action | Expected | Observed | Result |
 | --- | --- | --- | --- |
 | Select the paired physical iPhone and build Debug | Signed native app | Xcode built and signed both builds with automatic provisioning | Pass |
-| Install and launch build 1 with developer logging | Launch message on Mac | `[Launch] Brick launched. Version 0.1 (build 1)` at 20:46:20 UTC | Pass |
-| Change the version line and build number, rebuild and install over build 1 | Updated app and log | `[Launch] Brick launched. Brick 0.1 · Build 2` at 20:46:38 UTC, updated line confirmed by owner | Pass |
-| Unplug, dismiss Brick in the app switcher and tap its Home Screen icon | Opens independently and shows both lines | Owner confirmed Home Screen relaunch with “Hello iPhone” and “Brick 0.1 · Build 2” | Pass |
+| Install and launch build 1 with developer logging | Launch message on Mac | `[Launch] THIP launched. Version 0.1 (build 1)` at 20:46:20 UTC | Pass |
+| Change the version line and build number, rebuild and install over build 1 | Updated app and log | `[Launch] THIP launched. THIP 0.1 · Build 2` at 20:46:38 UTC, updated line confirmed by owner | Pass |
+| Unplug, dismiss THIP in the app switcher and tap its Home Screen icon | Opens independently and shows both lines | Owner confirmed Home Screen relaunch with “Hello iPhone” and “THIP 0.1 · Build 2” | Pass |
 | Use only the physical device workflow | No simulator needed | Both installs used the iPhone destination without installing or starting a simulator | Pass |
 
 Reproduce with the [README](README.md). No Screen Time features were tested.
@@ -17,30 +17,30 @@ Reproduce with the [README](README.md). No Screen Time features were tested.
 16 December 2026 · iPhone 17 Pro · iOS 27.2.1 · Xcode 27.2 · build 3
 
 Read [recovery instructions](README.md#before-testing-and-recovery) first.
-Check baseline access, tap Brick and approve individual access. After each
-test cycle use Unbrick and confirm restoration. Stop if recovery fails.
+Check baseline access, tap THIP and approve individual access. After each
+test cycle use unlock and confirm restoration. Stop if recovery fails.
 
 | Reproduction | Expected | Actual | Result |
 | --- | --- | --- | --- |
 | Build, inspect profile and signature, install | Family Controls enabled | Entitlement true in both, signature verified and device accepted installation | Pass |
 | Launch from Mac while locked | iOS requires unlock | Launch declined because phone locked | Pass |
-| Tap Brick and approve individual Screen Time access | Permission granted and shields configured | Owner screenshot shows request at 20:50:46, Approved and Bricked at 20:50:57 | Pass |
-| Try a restricted app, return to Brick and tap Unbrick | Blocking works, Brick remains accessible and access returns | Owner confirmed the cycle worked. Screenshot shows Unbricked and settings cleared at 20:51:26. Specific apps and shield buttons were not reported. | Pass |
-| Tap Brick again while bricked | Repeat safe | — | Not tested |
+| Tap THIP and approve individual Screen Time access | Permission granted and shields configured | Owner screenshot shows request at 20:50:46, Approved and lockeded at 20:50:57 | Pass |
+| Try a restricted app, return to THIP and tap unlock | Blocking works, THIP remains accessible and access returns | Owner confirmed the cycle worked. Screenshot shows unlocked and settings cleared at 20:51:26. Specific apps and shield buttons were not reported. | Pass |
+| Tap THIP again while lockeded | Repeat safe | — | Not tested |
 | Open a blocked app | Default shield prevents use without offering extra time | Owner confirmed the app shield also showed only OK. Specific app not identified. | Pass |
 | Compare social, entertainment and game apps | Record coverage by category | Categories not individually confirmed | Unverified |
-| Visit a website while bricked | iOS blocks the page | Owner screenshot at 20:53 shows “Restricted” with only OK visible. No Ignore Limit or One More Minute option shown. | Pass |
+| Visit a website while lockeded | iOS blocks the page | Owner screenshot at 20:53 shows “Restricted” with only OK visible. No Ignore Limit or One More Minute option shown. | Pass |
 | Compare Safari and another browser | Record coverage separately | Browser not identified in screenshot | Unverified |
 | Tap OK on the website and app shields | No immediate extension or bypass | Only OK visible on both. Result of tapping it unconfirmed. | Unverified |
 | Open Photos, Camera, Messages, Mail and App Store | Record coverage individually | — | Not tested |
 | Inspect Settings, Siri, Spotlight, widgets, notifications and Control Centre | Settings available, note other access | — | Not tested |
 | Inspect Phone and lock screen Emergency option without calling | Emergency access available | — | Not tested |
-| Open Brick specifically from the Home Screen while restricted | Unbrick available | Owner could use Unbrick. Launch route unconfirmed. | Unverified |
+| Open THIP specifically from the Home Screen while restricted | unlock available | Owner could use unlock. Launch route unconfirmed. | Unverified |
 | Background, force-close, lock, unlock, reopen | Shields persist, status reconciles | — | Not tested |
-| Disconnect Mac, go offline, restart, test shields and Unbrick | Restrictions persist and recovery works | — | Not tested |
-| Tap Unbrick twice and retry the same apps and sites | Baseline access restored | — | Not tested |
-| Revoke Brick access in Screen Time, reopen, retry | Fallback restores access, no false Bricked status | — | Not tested |
-| Compare pre-existing Screen Time limits after Unbrick | Unchanged | — | Not tested |
+| Disconnect Mac, go offline, restart, test shields and unlock | Restrictions persist and recovery works | — | Not tested |
+| Tap unlock twice and retry the same apps and sites | Baseline access restored | — | Not tested |
+| Revoke THIP access in Screen Time, reopen, retry | Fallback restores access, no false lockeded status | — | Not tested |
+| Compare pre-existing Screen Time limits after unlock | Unchanged | — | Not tested |
 
 # Milestone 3 device tests
 
@@ -55,7 +55,7 @@ Follow [setup and recovery](README.md#setup-and-recovery). Never record the reco
 | Scan different stickers during registration | Registration rejected | — | Not tested |
 | Test lock, enter incorrect code | Apps remain shielded | — | Not tested |
 | Enter correct code, verify access, finish setup | Access restored and manual button removed | Owner confirmed recovery worked. Build 5 loaded completed setup. | Pass |
-| Brick, force-close, reopen | Key persists, replacement unavailable | — | Not tested |
+| THIP, force-close, reopen | Key persists, replacement unavailable | — | Not tested |
 | Cancel, time out, try wrong or unsupported sticker | Each leaves shields active | — | Not tested |
 | Scan matching key | Access restored | Owner confirmed sticker unlock worked | Pass |
 | Repeat offline with key and recovery code separately | Both routes work without network | — | Not tested |
@@ -113,3 +113,10 @@ The app and monitor passed signature verification. The compiled catalog contains
 the supplied SVG, AccentColor and AppIcon. The iPhone 17 Pro reported tenp 0.1
 build 8 installed and launched. The icon preview was inspected on the Mac.
 On-device layout in light and dark appearance remains unverified.
+
+## Share a whole schedule
+
+1. Set up two iPhones with different stickers, touch units and schedules. Include an overnight rule and a disabled rule on the sender.
+2. Tap **Share entire schedule** and choose AirDrop. On iOS 17 or later, also try bringing the phones together. Accept on the other phone with THIP closed, then repeat with THIP open.
+3. Check the preview and cancel. Confirm the original schedule remains. Repeat and replace it. Verify every rule and enabled state, and confirm the recipient keeps their own unit, sticker and history.
+4. Verify an active time locks immediately on confirmation and the recipient’s sticker unlocks it. Confirm a locked recipient cannot replace a schedule. Edit the sender’s times and verify the recipient’s copy stays unchanged.

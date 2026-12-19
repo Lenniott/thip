@@ -2,13 +2,19 @@
 
 ## Family Controls distribution
 
-Request [distribution access](https://developer.apple.com/contact/request/family-controls-distribution) for the three identifiers individually. Use the same developer team as the installed app.
+Request [distribution access](https://developer.apple.com/contact/request/family-controls-distribution) for the five identifiers individually. Use the same developer team as the installed app.
 
 | Target | Bundle identifier |
 | --- | --- |
 | thip | `com.benjaminmizrany.tenp.b126eb4fc` |
 | TenpMonitor | `com.benjaminmizrany.tenp.b126eb4fc.monitor` |
 | TenpShield | `com.benjaminmizrany.tenp.b126eb4fc.shield` |
+| TenpReport | `com.benjaminmizrany.tenp.b126eb4fc.report` |
+| TenpReminder | `com.benjaminmizrany.tenp.b126eb4fc.reminder` |
+
+### Shield configuration extension (build 26)
+
+TenpReminder displays the user's chosen activity name when Screen Time blocks an app or website. It reads the saved unit from the same App Group as the usage report. Enable Family Controls for distribution and the shared App Group on this new identifier before signing.
 
 ### Main app request draft
 
@@ -54,9 +60,9 @@ No sign-in. Use a physical iPhone and a compatible MIFARE or ISO 15693 sticker w
 
 ## Before submission
 
-- Confirm all three distribution entitlements and App Store signing. Create or verify the iOS record in [App Store Connect](https://appstoreconnect.apple.com/apps) using the main identifier.
+- Confirm all five distribution entitlements and App Store signing. Create or verify the iOS record in [App Store Connect](https://appstoreconnect.apple.com/apps) using the main identifier.
 - Confirm the seller, rights, age rating, privacy and export compliance answers with the account holder. Choose manual release for first review.
-- Publish support and privacy pages, including a support contact. Match the in-app policy in Brick/PrivacyPolicy.swift.
+- Publish support and privacy pages, including a support contact. Match the in-app policy in THIP/PrivacyPolicy.swift.
 - Add screenshots from a physical iPhone with no recovery code or private identifiers. Prepare an NFC walkthrough for the reviewer.
 - Test recovery, background schedule start and end, and the countdown with thip closed. Check the device test log for remaining cases.
 - Use Xcode Organizer to validate and upload the signed build, then attach it to the listing and submit for review.

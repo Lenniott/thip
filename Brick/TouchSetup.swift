@@ -61,7 +61,7 @@ struct TouchSetup: View {
                     Button("Remove \(unitName) unit", role: .destructive) { save(TouchTime()) }
                 }
             } footer: {
-                Text("Change timing in Settings at any time.")
+                Text("THIP shows this name when you open a blocked app or website. You can change it in Settings.")
             }
         }
         .navigationTitle("\(unitName) unit")
