@@ -10,6 +10,9 @@ struct LockSession: Codable, Equatable, Identifiable {
     var id = UUID()
     let start: Date
     let end: Date
+    var habitID: UUID?
+    var habitName: String?
+    var reason: String?
     var finished: Date?
     var counts: [Attempt: Int] = [:]
     static func attemptTotals(_ sessions: [Self]) -> [Attempt: Int] {
@@ -37,6 +40,21 @@ struct Rule: Codable, Identifiable, Equatable {
 }
 
 struct Schedule: Codable, Equatable {
+    var habits: [Habit]?
+    var inside: Set<UUID>?
+    var fired: [String: Date]?
+    var pendingReason: String?
+    var reportHabit: TouchTime.ReportUnit {
+        guard let session = sessions?.last(where: { $0.habitName != nil }),
+              let name = session.habitName else { return .init(minutes: 0, name: "") }
+        let minutes = Int(session.end.timeIntervalSince(session.start) / 60)
+        return .init(minutes: minutes, name: name)
+    }
+
+    var activeHabit: Habit? {
+        guard let id = current?.habitID else { return nil }
+        return habits?.first { $0.id == id }
+    }
     var rules: [Rule] = []
     var skippedUntil: Date?
     var deadline: Date?
@@ -84,6 +102,23 @@ struct Schedule: Codable, Equatable {
         return last
     }
 
+    mutating func trigger(window id: UUID, now: Date, shielded: Bool) -> Bool {
+        guard !shielded, current == nil,
+              let habit = habits?.first(where: { $0.enabled && $0.windows.contains { $0.id == id } }),
+              habit.place == nil || inside?.contains(habit.id) == true,
+              let rule = habit.windows.first(where: { $0.id == id }),
+              let span = Schedule(rules: [rule]).windows(near: now).first(where: { $0.contains(now) }),
+              (fired?[id.uuidString] ?? .distantPast) < span.lowerBound else { return false }
+        fired = (fired ?? [:]).filter { $0.value > now.addingTimeInterval(-86400) }
+        fired?[id.uuidString] = now
+        let end = now.addingTimeInterval(Double(habit.minutes * 60))
+        _ = resolve(.timed(end), now: now, shielded: false, windows: [])
+        let index = (sessions?.count ?? 1) - 1
+        sessions?[index].habitID = habit.id
+        sessions?[index].habitName = habit.name
+        return true
+    }
+
     // Recompute from the clock, never from callback order. Manual locks
     // survive schedule ends. A late recovery callback cannot skip a later lock.
     mutating func resolve(_ action: Action, now: Date, shielded: Bool,
@@ -128,7 +163,10 @@ struct Schedule: Codable, Equatable {
         let end = manual ? manualEnd : scheduled ? active?.upperBound : nil
         if let session = current, session.end <= now || end != session.end {
             let index = (sessions?.count ?? 1) - 1
-            sessions?[index].finished = min(session.end, min(now, previousDeadline ?? now))
+            let finish = min(session.end, min(now, previousDeadline ?? now))
+            sessions?[index].finished = finish
+            if finish < session.end { sessions?[index].reason = pendingReason }
+            pendingReason = nil
         }
         if let end, current == nil, end > now {
             let start = scheduled ? active?.lowerBound ?? now : now

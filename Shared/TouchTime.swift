@@ -28,11 +28,27 @@ struct TouchTime: Codable, Equatable {
 
     static let generalReminder = "You set this time aside for yourself. What would you like to do instead?"
 
-    struct ReportUnit: Codable {
+    struct ReportUnit: Codable, Hashable {
         let minutes: Int
         let name: String
 
-        var unitName: String { TouchTime.displayName(name) }
+        var unitName: String { name }
+
+        func dailyLabel(_ seconds: TimeInterval) -> String? {
+            guard let value = TouchTime.dailyTouches(weeklySeconds: seconds, minutes: minutes) else { return nil }
+            let rounded = (value * 10).rounded() / 10
+            let amount = rounded == 0 ? "<0.1" : rounded.formatted(.number.precision(.fractionLength(0...1)))
+            let noun = name.lowercased()
+            let plural: String
+            if noun.hasSuffix("ch") || noun.hasSuffix("sh") || noun.hasSuffix("x") {
+                plural = noun + "es"
+            } else if noun.hasSuffix("s") || noun.hasSuffix("ing") || noun.contains(" ") {
+                return "\(amount) × \(name)/day"
+            } else {
+                plural = noun + "s"
+            }
+            return "\(amount) \(rounded == 1 ? noun : plural)/day"
+        }
 
         var reminder: String {
             guard minutes > 0 else { return TouchTime.generalReminder }
@@ -47,7 +63,7 @@ struct TouchTime: Codable, Equatable {
             "group.com.benjaminmizrany.tenp.b126eb4fc.release")?.appendingPathComponent("touch-minutes")
     }
 
-    func publish() throws {
+    static func publish(_ reportUnit: ReportUnit) throws {
         guard let file = Self.file else { throw CocoaError(.fileWriteUnknown) }
         let data = try JSONEncoder().encode(reportUnit)
         try data.write(to: file, options: [.atomic, .completeFileProtection])
@@ -66,6 +82,6 @@ struct TouchTime: Codable, Equatable {
     }
 
     static var currentReportUnit: ReportUnit {
-        savedReportUnit ?? baseline.reportUnit
+        savedReportUnit ?? ReportUnit(minutes: 0, name: "")
     }
 }

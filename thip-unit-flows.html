@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>THIP · Habits</title>
+<style>
+*{box-sizing:border-box}
+:root{--pink:#ca1d57;--gray:#f2f2f7;--secondary:#68686e;--line:#dddde1;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;color:#111}
+body{margin:0;background:#e6e6eb}
+main{display:flex;justify-content:center;gap:32px;padding:22px 0}
+article{width:390px}
+button,input,textarea,select{font:inherit;color:inherit;border:0;background:none;padding:0;min-width:0}
+button,select{cursor:pointer;color:var(--pink)}
+button:active{opacity:.6}
+.phone{height:806px;background:var(--gray);border:9px solid #141415;border-radius:54px;box-shadow:0 0 0 2px #737377,0 15px 30px #0001;display:flex;flex-direction:column;overflow:hidden}
+.status,nav,.row,.brand,footer,.summary{display:flex;align-items:center}
+.status{height:52px;flex:none;justify-content:space-between;padding:0 28px 0 35px;position:relative;font-weight:600;font-size:16px}
+.status:before{content:"";position:absolute;left:50%;transform:translateX(-50%);width:114px;height:33px;background:black;border-radius:25px}
+.battery{border:1px solid #888;padding:2px;display:inline-block;border-radius:5px;width:24px;height:13px;margin-left:7px;position:relative}
+.battery:before,.battery:after{content:"";display:block;background:#161616;border-radius:2px;height:100%}
+.battery:after{position:absolute;right:-4px;width:2px;height:5px;top:3px;background:#888}
+.signal{font-size:12px;letter-spacing:1px}
+nav{display:grid;grid-template-columns:1fr auto 1fr;padding:0 18px;height:44px;flex:none;font-size:17px}
+nav button:first-child{text-align:left}
+nav button:last-child{text-align:right;font-weight:600}
+nav button{height:44px}
+.screen{overflow:auto;scrollbar-width:none;padding:0 18px 20px;flex:1;overscroll-behavior:contain}
+.brand{gap:11px;margin:8px 0 18px}
+.brand img{width:52px;border-radius:13px;background:white}
+.brand b{font-size:27px;letter-spacing:-1px}
+.brand small{display:block;font-size:12px;color:var(--secondary)}
+h1{font-size:33px;letter-spacing:-1.1px;margin:8px 0 18px}
+h2{font-size:22px;letter-spacing:-.55px;margin:0 0 10px}
+section{border-radius:13px;background:white;overflow:hidden;margin-bottom:8px}
+.row{width:100%;padding:10px 15px;min-height:46px;gap:10px;font-size:17px;letter-spacing:-.28px;position:relative;text-align:left;color:#111;overflow-wrap:anywhere}
+.row+.row:before{content:"";height:1px;background:var(--line);position:absolute;top:0;left:15px;right:0}
+.row>span:first-child{flex:1}
+.row em{font-style:normal;color:var(--secondary);text-align:right}
+.link:after{content:"";border:solid #bdbdc3;border-width:2px 2px 0 0;width:7px;height:7px;transform:rotate(45deg);margin-right:2px;flex:none}
+.caption,p{color:var(--secondary);font-size:13px;margin:6px 14px 17px;line-height:1.32}
+.caption{text-transform:uppercase;margin:20px 14px 7px}
+input[type=text],input[type=url],textarea{width:100%}
+input[type=time],input[type=number]{background:var(--gray);border-radius:7px;padding:5px 7px;width:104px;text-align:center}
+input[type=number]{width:68px}
+select{appearance:none;text-align:right;color:var(--secondary);position:absolute;inset:0;width:100%;opacity:0}
+.summary{gap:8px;font-weight:600;color:var(--pink);margin:13px 14px 18px;font-size:17px;overflow-wrap:anywhere}
+.heart{font-size:23px}
+footer{flex-direction:column;padding:8px 18px 0;background:#f2f2f7f5}
+.primary{width:100%;color:white;background:var(--pink);border-radius:14px;height:51px;font-size:17px;font-weight:600}
+.home{width:128px;height:5px;border-radius:8px;background:#111;margin:18px auto 9px;flex:none}
+.error{color:#b20e3b;margin:0 0 7px;font-size:14px}
+.check{width:23px;height:23px;border-radius:50%;border:1.6px solid #c7c7cc;display:grid;place-items:center;color:white}
+.on{background:var(--pink);border-color:var(--pink)}
+.tint{color:var(--pink)}
+.search{background:#e3e3e8;width:100%;border-radius:10px;padding:9px 12px;margin:8px 0}
+.days,.segments{display:flex;gap:5px;margin:10px 0}
+.days button{flex:1;border-radius:50%;height:38px;background:white}
+.days .on{background:var(--pink)}
+.segments{background:#e3e3e8;border-radius:10px;padding:3px}
+.segments button{flex:1;font-weight:500;font-size:14px;height:31px;color:black}
+.segments .active{background:white;box-shadow:0 1px 4px #0002;border-radius:8px}
+ .entry{padding:0 6px 0 15px;gap:0}
+.openUnit{flex:1;color:#111;text-align:left;padding:15px 0}
+.openUnit strong{display:flex;justify-content:space-between;font-size:18px;gap:6px;overflow-wrap:anywhere}
+.openUnit small{display:block;color:var(--secondary);font-size:14px;line-height:1.45;margin-top:5px}
+.openUnit span{font-size:16px;font-weight:400;color:var(--pink);white-space:nowrap}
+.share{width:44px;height:56px;margin-left:5px;font-size:24px}
+.share span{display:inline-block;border:1.8px solid;border-top:none;border-radius:3px;width:18px;height:16px;line-height:0;vertical-align:middle;font-size:26px}
+.preview{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;line-height:1.5}
+textarea{resize:vertical;min-height:116px}
+@media(max-width:800px){
+main{justify-content:start;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px max(10px,calc(50vw - 195px)) 26px}
+article{flex:none;scroll-snap-align:center;width:min(390px,94vw)}
+.phone{height:min(806px,88dvh);border-width:6px;border-radius:44px}
+.screen{padding-inline:13px}
+}
+.mockbar{display:flex;justify-content:space-between;padding:0 10px 12px;font-size:14px;color:#555}
+.intro{margin:0 0 18px;font-size:15px}
+.stamp{display:block;color:var(--secondary);margin-top:6px}
+.lock,.shield{text-align:center;overflow-wrap:anywhere}
+.lock strong,.pink,.phase{color:var(--pink)}
+.lock h1{margin:12px 0}
+.dial{width:206px;height:206px;background:conic-gradient(var(--pink) var(--left),#e4d9de 0);margin:20px auto 24px;border-radius:50%;padding:9px}
+.dial>div{background:var(--gray);border-radius:50%;height:100%;display:grid;align-content:center}
+.clock{font-size:54px;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+.phase{font-size:15px}
+.shielded{background:radial-gradient(circle at 20% 25%,#ffdfeb,transparent 52%),linear-gradient(150deg,#fff,#e6e6ef)}
+.shield{margin:40% 16px 0;line-height:1.4}
+.shield h2{font-size:25px}
+.pink{font-size:75px}
+.shield button{margin-top:30px}
+.player video,.player iframe,.sample{width:100%;aspect-ratio:16/9;border:0;display:block;background:#202024;color:white}
+.sample{text-align:center;padding-top:20%}
+</style>
+<main></main>
+<script>
+const apps='Amazon|App Store|Apple TV|Books|Calculator|Calendar|Camera|ChatGPT|Chrome|Claude|Clock|Contacts|Discord|FaceTime|Facebook|Files|Find My|Fitness|Gmail|Google Maps|Health|Home|Instagram|LinkedIn|Mail|Maps|Messages|Music|Netflix|News|Notes|Photos|Podcasts|Reddit|Reminders|Safari|Signal|Slack|Snapchat|Spotify|Strava|Telegram|TikTok|Uber|Voice Memos|Wallet|Weather|WhatsApp|X|YouTube|Zoom'.split('|');
+const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const phases=['Prepare','Do','Reflect'];
+const escapeText=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+function resize(){
+ document.querySelector('main').style.zoom=innerWidth>800?Math.min(1,innerHeight/900,innerWidth/845):1;
+}
+resize();
+window.onresize=resize;
+function setup(preview){
+ const article=document.createElement('article');
+ document.querySelector('main').append(article);
+ article.innerHTML=`<div class="mockbar"><span></span><button data-action="exit">End preview</button></div> <div class="phone"><div class="status">9:41<span class="signal">▂▄▆█ <span class="battery"></span></span></div>
+ <nav></nav><div class="screen"></div><footer></footer><div class="home"></div></div>`;
+ const screen=article.querySelector('.screen');
+ const brand='<div class="brand"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAyNCIgaGVpZ2h0PSIxMDI0IiB2aWV3Qm94PSIwIDAgMTAyNCAxMDI0IiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8cGF0aCBkPSJNMzA1LjMyMiAzNTAuMjYzTDMzMC4zNDMgMzM0LjMwNUwzODAuMDAzIDMxNS4xNTZMNDMyLjk1IDMwNS4xOTlMNDg0LjAxNCAzMDEuODhMNjU5LjU0NSAzMDIuMDM5TDcxMy44MDEgMzA1LjM1OUw3NTYuODIyIDMxMS45NjVMNzc2LjQ1IDMxOC4zNDhMNzkzLjU4OCAzMjcuMzE2TDgxMi44MDEgMzQ3LjA3MUw4MTkuOTUgMzYzLjAyOUw4MjIuNzkgMzc4Ljk4Nkw4MjIuOTQ5IDM5MS43NTJMODE5LjMxMSA0MTAuOTAxTDgxMi43MzcgNDI2LjAyOUw4MDMuMTYyIDQzOS42MjRMNzgzLjc5IDQ1NS41ODJMNzcyLjMzMiA0NjEuOTY1TDc0NS43MTYgNDcxLjYzNUw3MTMuODAxIDQ3OC4wMThMNjUzLjE2MiA0ODIuNTVMNTMxLjg4NiA0ODMuNDc1TDUyOS40MjggNDg3LjQ5N0w1MzAuNjczIDY2My4wMjhMNTM3LjE1MiA2OTguMTM1TDU0Ni4xMiA3MTcuMjg0TDU1Ny40MTggNzMxLjEzNUw1NzAuMTg0IDc0MC4zOUw1OTUuNzE2IDc1MC4zNzlMNjI3LjYzIDc1NC4wODJMNjg1LjA3NyA3NTEuNjg4TDcxMy44MDEgNzU4LjUxOEw3MzYuMTQxIDc3NS4xNzdMNzQ5LjIyNiA3OTcuMDcxTDc1Mi43MzcgODEzLjAyOEw3NTMuMDg4IDgzMi4xNzdMNzQ2LjE5NCA4NjAuOTAxTDcyOS43NTggODg3LjQ4NUw2OTcuODQzIDkxNS44MjZMNjYyLjczNyA5MzIuNTgxTDYyMS4yNDcgOTQyLjE1Nkw1NjMuODAxIDk0NS40MTFMNTA2LjM1NCA5MzguOTMyTDQ2MS42NzMgOTI0Ljk1NEw0MjMuMzc1IDkwMy4xODdMMzg3LjYzMSA4NzAuNDc1TDM2OS4xMiA4NDQuNjg4TDM0OS44NzUgODAzLjQ1NEwzNDMuMDEzIDc4MS4xMTRMMzM2Ljk4MiA3NDkuMTk5TDMzNC45MDcgNzEwLjkwMUwzMzUuMDM1IDU0OC4xMzVMMzMwLjgyMiA1NDUuMDM5TDI5NS43MTYgNTM1LjU5MkwyNjkuMjU4IDUxOS40MTJMMjU5LjkzOSA1MDkuODM3TDI0OS43OSA0OTMuODhMMjQ0LjEwOSA0NzcuOTIyTDI0Mi42MDkgNDY1LjE1NkwyNDMuMjc5IDQ0Mi44MTZMMjQ2LjY5NSA0MjYuODU4TDI2MC4yOSAzOTguMTM1TDI5MC4xOTUgMzYzLjAyOUwzMDUuMzIyIDM1MC4yNjNaTTY2MS45MDcgMzQ3LjA3MUw2NjQuMDc3IDMzNy40OTdMNjY4LjQxOCAzMzEuMTE0TDY4MS44ODYgMzIzLjI2M0w3NDIuNTI0IDMyNi43NzNMNzY4LjA1NiAzMzMuNTcxTDc4NC4wMTMgMzQyLjU3MUw3OTUuNjYyIDM1Ni42NDZMODAxLjc5IDM3Mi42MDNMODAyLjE0MSAzOTguMTM1TDc5NS40MDcgNDE0LjA5Mkw3ODQuMDEzIDQyNy4zNjlMNzYxLjY3MyA0MzcuOTAxTDczNi4xNDEgNDQwLjM1OEw2ODUuMDc3IDQ0MC42NDZMNjcyLjY5NCA0MzYuNDMzTDY2NC4zMDEgNDI2Ljg1OEw2NjEuNDI4IDQxMC45MDFMNjYxLjkwNyAzNDcuMDcxWiIgZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGZpbGw9IiMxMzA5MDkiLz4KPHBhdGggZD0iTTQyMS42NjQgOTUuODg1NEMzODkuNzIzIDEyMi45MDkgNDAzLjc4MiAxMzguMjE5IDM4OS4zNzIgMTU5LjQ1NEMzNzQuOTYzIDE4MC42ODggMzI0LjU5MiAxODQuOTEyIDMxOS42OTkgMjIyLjQyM0MzMTYuMDEzIDI1MC42NzkgMzQxLjgxMiAyODguNzYyIDM5MS40NiAyODUuMDkzTDUyOS45NzEgMjgzLjI0MkM1MjkuOTcxIDI4My4yNDIgNTI5LjkzNSAxNDUuNDEgNTI2Ljc4IDEzMC4wNUM1MTQuMTkxIDY4Ljc2ODMgNDUzLjYwNSA2OC44NjE2IDQyMS42NjQgOTUuODg1NFoiIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBmaWxsPSIjQ0ExRDU3Ii8+CjxwYXRoIGQ9Ik02NjguNDE4IDMzMS4xMTRMNjY0LjA3NyAzMzcuNDk3TDY2MS45MDcgMzQ3LjA3MUw2NjEuNDI4IDQxMC45MDFMNjY0LjMwMSA0MjYuODU4TDY3Mi42OTQgNDM2LjQzM0w2ODUuMDc3IDQ0MC42NDZMNzM2LjE0MSA0NDAuMzU4TDc2MS42NzMgNDM3LjkwMUw3ODQuMDEzIDQyNy4zNjlMNzk1LjQwNyA0MTQuMDkyTDgwMi4xNDEgMzk4LjEzNUw4MDEuNzkgMzcyLjYwM0w3OTUuNjYyIDM1Ni42NDZMNzg0LjAxMyAzNDIuNTcxTDc2OC4wNTYgMzMzLjU3MUw3NDIuNTI0IDMyNi43NzNMNjgxLjg4NiAzMjMuMjYzTDY2OC40MTggMzMxLjExNFoiIGZpbGw9IiNDQTFENTciLz4KPC9zdmc+Cg==" alt=""><div><b>THIP</b><small>Touch humans, ignore phones</small></div></div>';
+ const exceptions='<p>Apple Notes and Voice Memos stay available during every lock.</p>';
+ let unit,editing,shareText,deadline,reason,other;
+ let page='list';
+ const history=[];
+ function blankUnit(){
+  return {name:'',times:[0,10,0],threshold:1,excluded:[],days:[...days],windows:[],place:'',note:'',video:''};
+ }
+ const units=shared.units??=[
+  {...blankUnit(),name:'Stretch',windows:[['07:00','09:00'],['19:00','21:00']],note:'I always feel better after I move. Start with my shoulders and see how it feels.',video:'https://example.com/stretch.mp4',demo:true},
+  {...blankUnit(),name:'Run',times:[5,25,5],days:['Tue','Thu','Sat'],windows:[['08:00','10:00']],place:'Home',excluded:['Maps','Music']},
+  {...blankUnit(),name:'Read',times:[0,20,5],windows:[['21:00','22:30']],excluded:['Books']}
+ ];
+ const total=(item=unit)=>item.times.reduce((sum,value)=>sum+value,0);
+ const caption=text=>`<div class="caption">${text}</div>`;
+ const action=(key,label)=>`<button class="row tint" data-action="${key}">${label}</button>`;
+ const link=(key,label,value='')=>`<button class="row link" data-action="${key}"><span>${escapeText(label)}</span><em>${escapeText(value)}</em></button>`;
+ function timing(){
+  return caption('Breakdown')+`<section><label class="row"><input type="text" data-field="name" maxlength="16" placeholder="Habit name" aria-label="Habit name" value="${escapeText(unit.name)}"></label>
+   ${phases.map((label,i)=>`<label class="row link"><span>${label}</span><em>${unit.times[i]} min</em><select aria-label="${label}" data-phase="${i}">${Array.from({length:241},(_,n)=>`<option value="${n}" ${unit.times[i]===n?'selected':''}>${n} min</option>`).join('')}</select></label>`).join('')}</section>
+   <div class="summary"><span class="heart">♥</span><span class="total"></span></div>`;
+ }
+ function trigger(){
+  const count=unit.excluded.length;
+  const schedule=unit.windows.length?unit.windows.length===1?unit.windows[0].join(' – '):unit.windows.length+' windows':unit.days.length===7?'Any time':unit.days.length+' days';
+  return caption('App trigger')+`<section>${link('apps','Exclude apps',count?count+' excluded':'None')}
+  <label class="row"><span>After</span><input type="number" min="1" step="1" data-field="threshold" value="${unit.threshold}"> min</label>
+  ${link('schedule','Schedule',schedule)}${link('location','Location',unit.place||'Anywhere')}</section>
+  <p>Time adds up across all apps except those you exclude. Exclusions only affect what starts a lock.</p>`;
+ }
+ function resources(){
+  return caption('During the lock')+`<section>
+   <label class="row"><textarea data-field="note" aria-label="Note to myself" placeholder="Note to myself">${escapeText(unit.note)}</textarea></label>
+   <label class="row"><input type="url" data-field="video" aria-label="Reference video URL" placeholder="Reference video URL" value="${escapeText(unit.video)}"></label>
+  </section><p>Add a note, a video link or both.</p>`+exceptions;
+ }
+ function schedule(){
+  return caption('Starts on')+`<div class="days">${days.map(day=>`<button data-action="day-${day}" aria-label="${day}" aria-pressed="${unit.days.includes(day)}" class="${unit.days.includes(day)?'on':''}">${day[0]}</button>`).join('')}</div>`+
+  unit.windows.map((times,i)=>caption('Window '+(i+1))+'<section>'+times.map((time,j)=>`<label class="row"><span>${j?'To':'From'}</span><input data-window="${i}-${j}" type="time" value="${time}"></label>`).join('')+action('remove-'+i,'Remove window')+'</section>').join('')+
+  '<section>'+action('window','＋ Add time window')+'</section><p>With no windows, triggers work all day on selected days. An earlier end time means the next day.</p>';
+ }
+ function appRows(query=''){
+  return apps.filter(name=>name.toLowerCase().includes(query.toLowerCase())).map(name=>{
+   const on=unit.excluded.includes(name);
+   return `<button class="row" aria-pressed="${on}" data-action="app-${name}"><span>${name}</span><i class="check ${on?'on':''}">${on?'✓':''}</i></button>`;
+  }).join('')||'<div class="row">No apps found</div>';
+ }
+ function when(item){
+  const repeat=item.days.length===7?'Every day':days.filter(day=>item.days.includes(day)).join(', ');
+  const hours=item.windows.map(([from,to])=>from+'–'+to+(to<from?' (+1 day)':'')).join(', ');
+  return [repeat,hours||'Any time',item.place].filter(Boolean).join(' · ');
+ }
+ function scheduledUnit(item,i){
+  return `<div class="row entry">
+   <button class="openUnit" data-action="unit-${i}">
+    <strong>${escapeText(item.name)}<span>${total(item)} min</span></strong>
+    <small>After ${item.threshold} min on your phone<br>${escapeText(when(item))}</small>
+   </button>
+   <button class="share" data-action="preview-${i}" aria-label="Preview ${escapeText(item.name)} lock">▷</button>
+   <button class="share" aria-label="Share ${escapeText(item.name)}" data-action="share-${i}"><span aria-hidden="true">↑</span></button>
+  </div>`;
+ }
+ function describe(item){
+  const breakdown=phases.map((label,i)=>label+' '+item.times[i]+' min').join(' · ');
+  const trigger='After '+item.threshold+' min across all apps'+(item.excluded.length?' except '+item.excluded.join(', '):'');
+  return [item.name+' · '+total(item)+' min',breakdown,when(item),trigger,
+   item.note,item.demo?'':item.video].filter(Boolean).join('\n');
+ }
+ async function share(copyOnly){
+  if(!copyOnly && navigator.share){
+   try{
+    await navigator.share({title:'THIP habits',text:shareText});
+    return;
+   }catch(reason){
+    if(reason.name==='AbortError')return;
+   }
+  }
+  try{
+   await navigator.clipboard.writeText(shareText);
+   article.querySelector('[data-action="copy"]').textContent='Copied';
+  }catch{
+   const range=document.createRange();
+   range.selectNodeContents(screen.querySelector('.preview'));
+   getSelection().removeAllRanges();
+   getSelection().addRange(range);
+   error('Copy the selected habit details.');
+  }
+ }
+ function render(){
+  const inLock=['shield','locked','reason'].includes(page);
+  article.querySelector('.mockbar span').textContent=page==='shield'?'Blocked app':inLock?'Inside THIP · Lock preview':'Inside THIP';
+  article.querySelector('.mockbar button').hidden=!inLock;
+  let title='',body='',next='',right='';
+  switch(page){
+   case 'list':
+    body=brand+'<h1>Habits</h1><p class="intro">Use time on your phone as a cue to start a habit. Tap ▷ to try a lock.</p><section>'+units.map(scheduledUnit).join('')+'</section>'+
+     '<section>'+link('log','Early unlocks',String(shared.log.length))+action('share-all','Share all habits')+'</section>'+exceptions;
+    next='＋ Add habit';
+    break;
+   case 'log':
+    title='Early unlocks';
+    body=shared.log.length?'<section>'+shared.log.map(entry=>`<div class="row"><span><b>${escapeText(entry.name)}</b> · ${entry.left} left<br>${escapeText(entry.reason)}<small class="stamp">${entry.at}</small></span></div>`).join('')+'</section>':'<p>No early unlocks yet.</p>';
+    break;
+   case 'shield':
+    body=`<div class="shield"><div class="pink">♥</div><h2>Time for ${escapeText(unit.name)}</h2>
+    <div>You’ve spent ${unit.threshold} min on your phone. You set aside ${total()} min for this habit.</div>
+    <button class="primary" data-action="open">Open THIP</button></div>`;
+    break;
+   case 'locked':
+    body=lockView();
+    next='Unlock early';
+    break;
+   case 'reason':
+    title='Unlock early';
+    body='<h2>Why are you stopping?</h2><section>'+reasons.map((text,i)=>`<button class="row" data-action="choose-${i}"><span>${text}</span><i class="check ${reason===i?'on':''}">${reason===i?'✓':''}</i></button>`).join('')+'</section>'+
+     (reason===3?`<section><textarea class="row" placeholder="What came up?" aria-label="Other reason" data-field="other">${escapeText(other)}</textarea></section>`:'')+action('back','Keep going');
+    next='Log reason and unlock';
+    break;
+   case 'finished':
+    body=brand+'<h1>Unlocked</h1>'+ (reason===null?'<p>Your time is up.</p>':'<section>'+link('log','View early unlocks')+'</section>');
+    next='Back to habits';
+    break;
+   case 'share':
+    title='Share';
+    body='<section class="preview">'+escapeText(shareText)+'</section><section>'+action('copy','Copy text')+'</section>';
+    next=navigator.share?'Share…':'Done';
+    break;
+   case 'editor':
+    title=editing===units.length?'New habit':'Edit habit';
+    body=timing()+trigger()+resources();
+    next='Save habit';
+    break;
+   case 'apps':
+    title='Exclude apps';right='Done';body='<input type="search" class="search" placeholder="Search apps" aria-label="Search apps"><p>Tick apps to ignore when counting time towards a lock.</p><section class="apps">'+appRows()+'</section>';break;
+   case 'schedule':title='Schedule';right='Done';body=schedule();break;
+   case 'location':
+    title='Location';right='Done';body=caption('Only trigger here')+`<section><label class="row"><input type="text" data-field="place" placeholder="Anywhere" aria-label="Location" maxlength="36" value="${escapeText(unit.place)}"></label></section><p>Leave blank for anywhere.</p>`;break;
+  }
+  article.querySelector('nav').innerHTML=`<button data-action="back">${history.length?('‹ Back'):''}</button><b>${title}</b><button data-action="done">${right}</button>`;
+  article.querySelector('nav').style.display=title?'grid':'none';
+  screen.innerHTML=body;
+  screen.scrollTop=0;
+  article.querySelector('footer').innerHTML='<div class="error" role="alert"></div>'+(next?`<button class="primary" data-action="next">${next}</button>`:'');
+  article.querySelector('.phone').classList.toggle('shielded',page==='shield');
+  updateTotal();
+  tick();
+ }
+ function updateTotal(){
+  const label=screen.querySelector('.total');
+  if(label)label.textContent=total()+' min in total';
+ }
+ function go(target){
+  history.push({page,scroll:screen.scrollTop});
+  page=target;
+  render();
+ }
+ function back(){
+  if(!history.length)return;
+  const previous=history.pop();
+  page=previous.page;
+  render();
+  screen.scrollTop=previous.scroll;
+ }
+ function error(message){article.querySelector('.error').textContent=message}
+ function validate(){
+  if(unit.video&&(!URL.canParse(unit.video)||!/^https?:\/\//i.test(unit.video)))return 'Enter a full video URL.';
+  if(!unit.name.trim())return 'Give your habit a name.';
+  if(!total())return 'Choose a duration for your habit.';
+  if(!Number.isInteger(unit.threshold)||unit.threshold<1)return 'Enter a whole number of minutes above zero.';
+  if(unit.excluded.length===apps.length)return 'Leave at least one app to trigger the lock.';
+  if(!unit.days.length)return 'Choose at least one day.';
+  if(unit.windows.some(([from,to])=>!from||!to||from===to))return 'Choose distinct start and end times.';
+ }
+ article.oninput=event=>{
+  const input=event.target;
+  const {field,phase,window:slot}=input.dataset;
+  if(input.type==='search')screen.querySelector('.apps').innerHTML=appRows(input.value);
+  if(field==='other')other=input.value;
+  else if(field){
+   if(field==='video')unit.demo=false;
+   unit[field]=field==='threshold'?Number(input.value):input.value;
+  }
+  if(phase!==undefined){
+   unit.times[phase]=Number(input.value);
+   input.previousElementSibling.textContent=input.value+' min';
+  }
+  if(slot){
+   const [i,j]=slot.split('-');
+   unit.windows[i][j]=input.value;
+  }
+  error('');
+  updateTotal();
+ };
+ article.onclick=event=>{
+  const button=event.target.closest('[data-action]');
+  if(!button)return;
+  const [key,value]=button.dataset.action.split('-');
+  const scroll=screen.scrollTop;
+  if(key==='exit'){history.length=0;page='list';return render()}
+  if(key==='preview')return startLock(units[Number(value)],'shield');
+  if(key==='open'){page='locked';return render()}
+  if(key==='watch'){
+   const container=screen.querySelector('.player');
+   if(unit.demo){
+    container.innerHTML='<div class="sample">▶ &nbsp; Sample stretching routine<br><small>Video preview only</small></div>';
+   }else{
+    const url=new URL(unit.video);
+    let id='';
+    if(url.hostname==='youtu.be')id=url.pathname.slice(1);
+    if(['www.youtube.com','youtube.com','m.youtube.com'].includes(url.hostname))id=url.searchParams.get('v')||url.pathname.split('/').pop();
+    container.innerHTML=/^[a-zA-Z0-9_-]{11}$/.test(id)?
+     `<iframe title="Reference video" allowfullscreen src="https://www.youtube-nocookie.com/embed/${id}"></iframe>`:
+     `<video controls playsinline src="${escapeText(url.href)}"></video>`;
+   }
+   return;
+  }
+  if(key==='choose'){reason=Number(value);return render()}
+  if(key==='unit'||(key==='next'&&page==='list')){
+   editing=key==='unit'?Number(value):units.length;
+   unit=editing===units.length?blankUnit():structuredClone(units[editing]);
+   return go('editor');
+  }
+  if(key==='share'){
+   const selection=value==='all'?units:[units[Number(value)]];
+   shareText=selection.map(describe).join('\n\n');
+   return go('share');
+  }
+  if(key==='copy')return share(true);
+  if(key==='back'||key==='done'){
+   if(page==='apps'&&unit.excluded.length===apps.length)return error('Leave at least one app to trigger the lock.');
+   if(page==='schedule'&&!unit.days.length)return error('Choose at least one day.');
+   if(page==='schedule'&&unit.windows.some(([from,to])=>!from||!to||from===to))return error('Choose distinct start and end times.');
+   return back();
+  }
+  if(key==='next'){
+   if(page==='finished'){page='list';return render()}
+   if(page==='locked')return go('reason');
+   if(page==='reason'){
+    if(reason===null||reason===3&&!other.trim())return error('Choose a reason or write your own.');
+    shared.log.unshift({name:unit.name,reason:reason===3?other.trim():reasons[reason],left:clock(remaining()),at:new Date().toLocaleString()});
+    shared.refresh();
+    return finish();
+   }
+   if(page==='share')return navigator.share?share(false):back();
+   if(validate())return error(validate());
+   unit.name=unit.name.trim();
+   unit.place=unit.place.trim();
+   units[editing]=unit;
+   shared.refresh();
+   back();
+   if(editing===units.length-1)screen.scrollTop=screen.scrollHeight;
+   return;
+  }
+  if(key==='app'||key==='day'){
+   const list=key==='app'?unit.excluded:unit.days;
+   if(list.includes(value))list.splice(list.indexOf(value),1);
+   else list.push(value);
+   if(key==='app'){
+    screen.querySelector('.apps').innerHTML=appRows(screen.querySelector('.search').value);
+    error('');return;
+   }
+  }else if(key==='window')unit.windows.push(unit.windows.length?['19:00','21:00']:['07:00','09:00']);
+  else if(key==='remove')unit.windows.splice(Number(value),1);
+  else return go(key);
+  render();
+  screen.scrollTop=key==='window'?screen.scrollHeight:scroll;
+ };
+ const reasons=['I can’t be bothered','I don’t have time','I’d rather be on my phone right now','Other'];
+ function remaining(){return Math.max(0,Math.ceil((deadline-Date.now())/1000))}
+ function clock(seconds){return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')}
+ function startLock(item,target){
+  unit=structuredClone(item);
+  deadline=Date.now()+total()*60000;
+  reason=null;
+  other='';
+  history.length=0;
+  page=target;
+  render();
+ }
+ function finish(){
+  history.length=0;
+  page='finished';
+  render();
+ }
+ function tick(){
+  if(!['shield','locked','reason'].includes(page))return;
+  const seconds=remaining();
+  if(!seconds){reason=null;return finish()}
+  if(page!=='locked')return;
+  const elapsed=total()*60-seconds;
+  let end=0;
+  const phase=unit.times.findIndex(minutes=>(end+=minutes*60)>elapsed);
+  screen.querySelector('.clock').textContent=clock(seconds);
+  screen.querySelector('.phase').textContent=phases[phase]+' · '+clock(end-elapsed)+' left';
+  screen.querySelector('.dial').style.setProperty('--left',seconds/(total()*60)*360+'deg');
+ }
+ function lockView(){
+  return `<div class="lock"><strong>♥ THIP</strong><h1>${escapeText(unit.name)}</h1>
+   <div class="dial"><div><div class="clock"></div><div class="phase"></div></div></div></div>
+   ${unit.note?caption('Note to myself')+'<section class="preview">'+escapeText(unit.note)+'</section>':''}
+   ${unit.video?`<section class="player">${action('watch','▶　Watch reference video')}</section>`:''}
+   ${exceptions}`;
+ }
+ setInterval(tick,500);
+ shared.listeners.push(()=>{if(['log','list'].includes(page))render()});
+ if(preview)startLock(units[0],'locked');
+ else render();
+}
+const shared={listeners:[],log:[],refresh(){this.listeners.forEach(update=>update())}};
+setup(false);
+setup(true);
+</script>
+</html>

@@ -37,6 +37,10 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<false/>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Detect when you arrive at or leave a habit location while THIP is closed.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Choose your current location for a habit.</string>
 	<key>UTExportedTypeDeclarations</key>
 	<array>
 		<dict>

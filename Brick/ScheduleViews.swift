@@ -37,6 +37,15 @@ private extension Rule {
     }
 }
 
+extension View {
+    func clockBinding(_ value: Binding<Int>) -> Binding<Date> {
+        Binding(get: { clockTime(value.wrappedValue) }, set: { date in
+            let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
+            value.wrappedValue = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
+        })
+    }
+}
+
 struct Schedules: View {
     @ObservedObject var restrictions: Restrictions
     let edit: (Rule) -> Void
@@ -74,20 +83,13 @@ struct RuleEditor: View {
 
     private var exists: Bool { restrictions.plan.rules.contains { $0.id == rule.id } }
 
-    private func time(_ value: Binding<Int>) -> Binding<Date> {
-        Binding(get: { clockTime(value.wrappedValue) }, set: { date in
-            let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
-            value.wrappedValue = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
-        })
-    }
-
     var body: some View {
         NavigationStack {
             Form {
                 Section {
                     Toggle("Enabled", isOn: $rule.enabled)
-                    DatePicker("From", selection: time($rule.start), displayedComponents: .hourAndMinute)
-                    DatePicker("To", selection: time($rule.end), displayedComponents: .hourAndMinute)
+                    DatePicker("From", selection: clockBinding($rule.start), displayedComponents: .hourAndMinute)
+                    DatePicker("To", selection: clockBinding($rule.end), displayedComponents: .hourAndMinute)
                 } footer: {
                     if rule.start == rule.end { Text("Choose a different end time.") }
                     else if rule.end < rule.start { Text("Ends the following day.") }

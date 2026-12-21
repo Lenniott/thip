@@ -10,11 +10,12 @@ struct PrivacyPolicy: View {
             Section("Sticker and recovery") {
                 Text("When you start a scan, thip reads the sticker’s identifier. During setup a protected local draft holds the code until you save or discard it. After saving, thip stores your sticker name and one-way hashes of the identifier and recovery code. It doesn’t write to the sticker.")
             }
-            Section("Custom units") {
-                Text("Your timings and unit name are saved locally. The Screen Time report receives the unit name and total duration. The name also appears on restriction screens. Open your unit in Settings to remove them.")
+            Section("Habits") {
+                Text("THIP stores habit windows, app selections, notes, video links and early unlock reasons on your phone. Location access lets THIP check whether you’re near a saved place.")
+                Text("Playing a video connects to its provider. Sharing a habit includes its name, times, trigger duration, note and video link.")
             }
             Section("App usage") {
-                Text("A Screen Time report shows time spent in apps over the last seven days. thip doesn’t store this usage report in your lock history.")
+                Text("The report uses your most recent habit name and duration to show time spent in apps over the last seven days. thip doesn’t store this usage report in your lock history.")
             }
             Section("Lock history") {
                 Text("thip saves up to 50 sessions with start and end times and counts of restriction button taps. iOS provides private app or category tokens for display. Website taps are grouped without saving addresses.")

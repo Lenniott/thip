@@ -94,6 +94,8 @@ struct History: View {
         let seconds = max(1, session.end.timeIntervalSince(session.start))
         let lost = Int(ceil(session.lost / 60))
         return VStack(alignment: .leading, spacing: 8) {
+            if let name = session.habitName { Text(name).font(.headline) }
+            if let reason = session.reason { Text(reason).foregroundStyle(.secondary) }
             Text(session.start.formatted(date: .abbreviated, time: .shortened)).font(.headline)
             ProgressView(value: max(0, 1 - session.lost / seconds))
                 .tint(lost == 0 ? .green : .accentColor)
@@ -109,7 +111,6 @@ struct History: View {
 struct WeeklyUsage: View {
     var category: ActivityCategoryToken?
     @Environment(\.scenePhase) private var phase
-    @AppStorage("touchTimes") private var saved = Data()
     @ScaledMetric private var height = 126.0
     @State private var now = Date()
 
@@ -120,7 +121,7 @@ struct WeeklyUsage: View {
         DeviceActivityReport(.init(category == nil ? "Top apps" : "Category apps"), filter: filter)
             .frame(maxWidth: .infinity, maxHeight: category == nil ? nil : .infinity)
             .frame(height: category == nil ? (TouchTime.currentReportUnit.minutes > 0 ? height * 1.42 : height) : nil)
-            .id(saved)
+            .id(TouchTime.currentReportUnit)
             .onChange(of: phase) { if $0 == .active { now = Date() } }
     }
 }

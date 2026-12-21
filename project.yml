@@ -10,6 +10,8 @@ targets:
       path: Brick/Info.plist
       properties:
         CFBundleDisplayName: thip
+        NSLocationWhenInUseUsageDescription: Choose your current location for a habit.
+        NSLocationAlwaysAndWhenInUseUsageDescription: Detect when you arrive at or leave a habit location while THIP is closed.
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleShortVersionString: $(MARKETING_VERSION)
         LSSupportsOpeningDocumentsInPlace: false
@@ -57,7 +59,7 @@ targets:
     type: app-extension
     platform: iOS
     deploymentTarget: "16.0"
-    sources: [Monitor, Shared]
+    sources: [Monitor, Shared, Brick/Monitoring.swift]
     info:
       path: Monitor/Info.plist
       properties:
@@ -107,7 +109,7 @@ targets:
     type: app-extension
     platform: iOS
     deploymentTarget: "16.0"
-    sources: [ShieldConfiguration, Shared/TouchTime.swift]
+    sources: [ShieldConfiguration, Shared]
     info:
       path: ShieldConfiguration/Info.plist
       properties:

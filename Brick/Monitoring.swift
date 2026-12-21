@@ -1,5 +1,7 @@
 import DeviceActivity
 import Foundation
+import FamilyControls
+import ManagedSettings
 
 enum Monitoring {
     private static let center = DeviceActivityCenter()
@@ -27,6 +29,45 @@ enum Monitoring {
             throw error
         }
         stop(existing.subtracting(wanted))
+    }
+
+    static func installHabits(_ habits: [Habit], replacing old: [Habit], inside: Set<UUID>) throws {
+        let prefix = "thip.habit."
+        let existing = Set(center.activities.filter { $0.rawValue.hasPrefix(prefix) })
+        var wanted = Set<DeviceActivityName>()
+        for habit in habits where habit.enabled {
+            let included = try habit.selection.map { try JSONDecoder().decode(FamilyActivitySelection.self, from: $0) }
+            let excluded = try habit.exclusions.map { try JSONDecoder().decode(FamilyActivitySelection.self, from: $0) }
+            let tokens = (included?.applicationTokens ?? []).subtracting(excluded?.applicationTokens ?? [])
+            if tokens.isEmpty && (included != nil || excluded != nil) {
+                throw HabitError.emptyApps
+            }
+            // A threshold fires only once per interval. Arm place-specific events
+            // on entry so time spent elsewhere cannot consume the callback.
+            if habit.place != nil && !inside.contains(habit.id) { continue }
+            let threshold = DateComponents(minute: habit.threshold)
+            let event: DeviceActivityEvent
+            if #available(iOS 17.4, *) {
+                event = DeviceActivityEvent(applications: tokens, threshold: threshold, includesPastActivity: false)
+            } else {
+                event = DeviceActivityEvent(applications: tokens, threshold: threshold)
+            }
+            for rule in habit.windows {
+                let name = DeviceActivityName(prefix + rule.id.uuidString)
+                wanted.insert(name)
+                if existing.contains(name), old.contains(habit) { continue }
+                let schedule = DeviceActivitySchedule(
+                    intervalStart: DateComponents(hour: rule.start / 60, minute: rule.start % 60),
+                    intervalEnd: DateComponents(hour: rule.end / 60, minute: rule.end % 60), repeats: true)
+                try center.startMonitoring(name, during: schedule, events: [.init(rule.id.uuidString): event])
+            }
+        }
+        stop(existing.subtracting(wanted))
+    }
+
+    enum HabitError: LocalizedError {
+        case emptyApps
+        var errorDescription: String? { "Refresh the app list under Apps that don’t count so Screen Time can apply your exceptions." }
     }
 
     private static func stop(_ names: Set<DeviceActivityName>) {

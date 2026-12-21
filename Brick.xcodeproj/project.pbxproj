@@ -10,9 +10,12 @@
 		0173589127CFAB4400D05D79 /* ScheduleFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 528EA4F9DF9FB6F685AC3905 /* ScheduleFile.swift */; };
 		0420EE0DD6728B7919AD6F14 /* TenpApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5012740C50E9E1C3FE3DC7A /* TenpApp.swift */; };
 		06E11497CACE1D9BD6537EA9 /* Scanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8336B4EAF37434E03AD71223 /* Scanner.swift */; };
+		25CFDCEE1DC9B11397357030 /* Habit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E2710935BCB497A2BAFFB42 /* Habit.swift */; };
+		2A25980367FE8A16D200527F /* Monitoring.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F9605F99E17B4CF0F8CA56D /* Monitoring.swift */; };
 		2CBD62A65D1DF3DA0CE305A8 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8FC1994AD231DDF4EDAEFF15 /* Assets.xcassets */; };
 		2CCC90CB24C7DC33DCAF278F /* TenpShield.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AE341101A0CA66BD726BAF63 /* TenpShield.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		2E765D50F60637AD5321E44B /* Schedule.swift in Sources */ = {isa = PBXBuildFile; fileRef = B19CA7AA2EEC83C228DD42A3 /* Schedule.swift */; };
+		363FD0FDF0E75DB808869E25 /* ScheduleStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77CE57363694F31554A112B7 /* ScheduleStore.swift */; };
 		3B55948120B03D067E49CCE8 /* Usage.swift in Sources */ = {isa = PBXBuildFile; fileRef = C35CB1E9446A2419C7C009DE /* Usage.swift */; };
 		3E57504521ED82BA14692039 /* PrivacyPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78146455057BA3E09B45654D /* PrivacyPolicy.swift */; };
 		47026EF5CA8156406B3CB566 /* Restrictions.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7438A44BE60E7EF1C8AB43D /* Restrictions.swift */; };
@@ -20,29 +23,35 @@
 		4EF19DA772EEEEFE0A9F2267 /* LogSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3155571DE8C465B14436AAE /* LogSection.swift */; };
 		595EE73D53DE9AA873CCFA9C /* Shield.swift in Sources */ = {isa = PBXBuildFile; fileRef = 715BC07839C40291C45EA398 /* Shield.swift */; };
 		5B64B9022EEF9335296B826B /* History.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4927F5E4D8B2269312C93F92 /* History.swift */; };
+		5E8CF80C478C3325E9B1A3BC /* HabitLocations.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4B0EA35C6FB273FE2065B75 /* HabitLocations.swift */; };
 		65B4A71DA18202CBBD050722 /* TouchTime.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD8CC4C718F0F029CDFBB8E8 /* TouchTime.swift */; };
 		74BFDCB064D987B75E5C72C8 /* TouchTime.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD8CC4C718F0F029CDFBB8E8 /* TouchTime.swift */; };
 		7D3DD5FAB67D8555F7494710 /* TenpReminder.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 201BCAB26968A904E0851C25 /* TenpReminder.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		8418C26548ACBFAD6174B915 /* TouchTime.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD8CC4C718F0F029CDFBB8E8 /* TouchTime.swift */; };
-		86DF22BAA75A2366D7874D20 /* TouchSetup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B9A4BB5C64642E96314AD3C /* TouchSetup.swift */; };
 		8BFEB525745588BCD0453457 /* TenpMonitor.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1BB4A3828E8800B0CD38BB8A /* TenpMonitor.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		8F61CF81281BEF92DCD9F8A4 /* ScheduleStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77CE57363694F31554A112B7 /* ScheduleStore.swift */; };
+		91998EF16D090453D572C2CF /* LimitedApps.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EE26DD304CD9C5D7C4EC7B0 /* LimitedApps.swift */; };
 		9268F30E91DBB5FCF0D765CB /* ScheduleStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77CE57363694F31554A112B7 /* ScheduleStore.swift */; };
 		93B448F089CD6D5365AAC841 /* ScheduleStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77CE57363694F31554A112B7 /* ScheduleStore.swift */; };
 		9A1714F7CE5D13B6CE2F88E8 /* TouchTime.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD8CC4C718F0F029CDFBB8E8 /* TouchTime.swift */; };
 		9CF9DCA972324E7E26E3ED6B /* Placement.swift in Sources */ = {isa = PBXBuildFile; fileRef = F171F440E7DAA43E9B223B19 /* Placement.swift */; };
 		AB986D13ABE36A7A96FE6160 /* Schedule.swift in Sources */ = {isa = PBXBuildFile; fileRef = B19CA7AA2EEC83C228DD42A3 /* Schedule.swift */; };
+		ACAA60CF49D8737875F9BA3D /* Habit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E2710935BCB497A2BAFFB42 /* Habit.swift */; };
+		AE2B263E4C9170641B1860EF /* Habit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E2710935BCB497A2BAFFB42 /* Habit.swift */; };
 		B01BB958E37F1F3A54DA896B /* Registration.swift in Sources */ = {isa = PBXBuildFile; fileRef = C98D329E2A4A030E185B14BC /* Registration.swift */; };
+		B09203C5D337B35DA9C1DC3E /* Habit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E2710935BCB497A2BAFFB42 /* Habit.swift */; };
 		B222377927215CDFB2D5F03A /* Monitoring.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F9605F99E17B4CF0F8CA56D /* Monitoring.swift */; };
 		B2F9DB438DC3D129F330779D /* TouchTime.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD8CC4C718F0F029CDFBB8E8 /* TouchTime.swift */; };
 		CCE727CC2B2BAD116AA07E69 /* Reminder.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1CF1CEA896EFFE6EF278E04 /* Reminder.swift */; };
 		D3CA150F07EF2244B4C8D40C /* ActivityLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A3ADE9FDA39C25A6D6E5AFD /* ActivityLog.swift */; };
+		D468DE66C7A48820F7525C3C /* Schedule.swift in Sources */ = {isa = PBXBuildFile; fileRef = B19CA7AA2EEC83C228DD42A3 /* Schedule.swift */; };
 		E00B5577CC4B4819054076B1 /* Monitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5222846C7C4E93D9BB3029BA /* Monitor.swift */; };
 		E14F4B2A30344960B05A67FE /* TenpSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = A535FEC7469F4EA30627AF33 /* TenpSettings.swift */; };
 		E824D4AAE5DEE9443E2DB2EA /* Schedule.swift in Sources */ = {isa = PBXBuildFile; fileRef = B19CA7AA2EEC83C228DD42A3 /* Schedule.swift */; };
 		F1232F5B7CCDE08450D1CF44 /* TenpReport.appex in Embed ExtensionKit Extensions */ = {isa = PBXBuildFile; fileRef = 27E4E591485BB93AF10C2791 /* TenpReport.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		F724842BF01EB7BDDBC1EBD3 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B715CE4B190BD12F3FE2151E /* PrivacyInfo.xcprivacy */; };
 		F9DA19012E986665D985272F /* ScheduleViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D52B500B50DEA6D8770D6ED8 /* ScheduleViews.swift */; };
+		FE0940D0D2F31D07AF2816CC /* Habits.swift in Sources */ = {isa = PBXBuildFile; fileRef = 753BEDBA25435A65D9023FFD /* Habits.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -106,11 +115,11 @@
 /* Begin PBXFileReference section */
 		0416965F3EDA5B2DEB92781B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		1B0F3815C43FB9ED1F3EA07B /* Shield.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Shield.entitlements; sourceTree = "<group>"; };
-		1B9A4BB5C64642E96314AD3C /* TouchSetup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TouchSetup.swift; sourceTree = "<group>"; };
 		1BB4A3828E8800B0CD38BB8A /* TenpMonitor.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = TenpMonitor.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		201BCAB26968A904E0851C25 /* TenpReminder.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = TenpReminder.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		27E4E591485BB93AF10C2791 /* TenpReport.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.extensionkit-extension"; includeInIndex = 0; path = TenpReport.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		2A258D57C008DE5C6ACAC0C3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		3EE26DD304CD9C5D7C4EC7B0 /* LimitedApps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LimitedApps.swift; sourceTree = "<group>"; };
 		3F9605F99E17B4CF0F8CA56D /* Monitoring.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Monitoring.swift; sourceTree = "<group>"; };
 		4662230937769D74D7EB9144 /* Sticker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sticker.swift; sourceTree = "<group>"; };
 		48191F6E9D7314CFB80297B1 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -119,7 +128,9 @@
 		4A3ADE9FDA39C25A6D6E5AFD /* ActivityLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityLog.swift; sourceTree = "<group>"; };
 		5222846C7C4E93D9BB3029BA /* Monitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Monitor.swift; sourceTree = "<group>"; };
 		528EA4F9DF9FB6F685AC3905 /* ScheduleFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleFile.swift; sourceTree = "<group>"; };
+		6E2710935BCB497A2BAFFB42 /* Habit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Habit.swift; sourceTree = "<group>"; };
 		715BC07839C40291C45EA398 /* Shield.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shield.swift; sourceTree = "<group>"; };
+		753BEDBA25435A65D9023FFD /* Habits.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Habits.swift; sourceTree = "<group>"; };
 		77CE57363694F31554A112B7 /* ScheduleStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleStore.swift; sourceTree = "<group>"; };
 		78146455057BA3E09B45654D /* PrivacyPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyPolicy.swift; sourceTree = "<group>"; };
 		7FC2BDB0026E1B427CBF75F7 /* tenp.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = tenp.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -137,6 +148,7 @@
 		C35CB1E9446A2419C7C009DE /* Usage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Usage.swift; sourceTree = "<group>"; };
 		C98D329E2A4A030E185B14BC /* Registration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Registration.swift; sourceTree = "<group>"; };
 		D52B500B50DEA6D8770D6ED8 /* ScheduleViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleViews.swift; sourceTree = "<group>"; };
+		E4B0EA35C6FB273FE2065B75 /* HabitLocations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitLocations.swift; sourceTree = "<group>"; };
 		E5012740C50E9E1C3FE3DC7A /* TenpApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TenpApp.swift; sourceTree = "<group>"; };
 		E7786BCB2C2C6B9642EB1BF2 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		F171F440E7DAA43E9B223B19 /* Placement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Placement.swift; sourceTree = "<group>"; };
@@ -206,8 +218,11 @@
 				4A3ADE9FDA39C25A6D6E5AFD /* ActivityLog.swift */,
 				8FC1994AD231DDF4EDAEFF15 /* Assets.xcassets */,
 				AEE5301B45DD451CB4E17ECC /* Brick.entitlements */,
+				E4B0EA35C6FB273FE2065B75 /* HabitLocations.swift */,
+				753BEDBA25435A65D9023FFD /* Habits.swift */,
 				4927F5E4D8B2269312C93F92 /* History.swift */,
 				48191F6E9D7314CFB80297B1 /* Info.plist */,
+				3EE26DD304CD9C5D7C4EC7B0 /* LimitedApps.swift */,
 				C3155571DE8C465B14436AAE /* LogSection.swift */,
 				3F9605F99E17B4CF0F8CA56D /* Monitoring.swift */,
 				F171F440E7DAA43E9B223B19 /* Placement.swift */,
@@ -221,7 +236,6 @@
 				4662230937769D74D7EB9144 /* Sticker.swift */,
 				E5012740C50E9E1C3FE3DC7A /* TenpApp.swift */,
 				A535FEC7469F4EA30627AF33 /* TenpSettings.swift */,
-				1B9A4BB5C64642E96314AD3C /* TouchSetup.swift */,
 			);
 			path = Brick;
 			sourceTree = "<group>";
@@ -238,6 +252,7 @@
 		FD1C8247B8FAAFC3FF1C48E4 /* Shared */ = {
 			isa = PBXGroup;
 			children = (
+				6E2710935BCB497A2BAFFB42 /* Habit.swift */,
 				B19CA7AA2EEC83C228DD42A3 /* Schedule.swift */,
 				77CE57363694F31554A112B7 /* ScheduleStore.swift */,
 				AD8CC4C718F0F029CDFBB8E8 /* TouchTime.swift */,
@@ -411,7 +426,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B09203C5D337B35DA9C1DC3E /* Habit.swift in Sources */,
 				E00B5577CC4B4819054076B1 /* Monitor.swift in Sources */,
+				2A25980367FE8A16D200527F /* Monitoring.swift in Sources */,
 				AB986D13ABE36A7A96FE6160 /* Schedule.swift in Sources */,
 				8F61CF81281BEF92DCD9F8A4 /* ScheduleStore.swift in Sources */,
 				65B4A71DA18202CBBD050722 /* TouchTime.swift in Sources */,
@@ -431,7 +448,10 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				25CFDCEE1DC9B11397357030 /* Habit.swift in Sources */,
 				CCE727CC2B2BAD116AA07E69 /* Reminder.swift in Sources */,
+				D468DE66C7A48820F7525C3C /* Schedule.swift in Sources */,
+				363FD0FDF0E75DB808869E25 /* ScheduleStore.swift in Sources */,
 				9A1714F7CE5D13B6CE2F88E8 /* TouchTime.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -440,6 +460,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				ACAA60CF49D8737875F9BA3D /* Habit.swift in Sources */,
 				E824D4AAE5DEE9443E2DB2EA /* Schedule.swift in Sources */,
 				9268F30E91DBB5FCF0D765CB /* ScheduleStore.swift in Sources */,
 				595EE73D53DE9AA873CCFA9C /* Shield.swift in Sources */,
@@ -452,7 +473,11 @@
 			buildActionMask = 2147483647;
 			files = (
 				D3CA150F07EF2244B4C8D40C /* ActivityLog.swift in Sources */,
+				AE2B263E4C9170641B1860EF /* Habit.swift in Sources */,
+				5E8CF80C478C3325E9B1A3BC /* HabitLocations.swift in Sources */,
+				FE0940D0D2F31D07AF2816CC /* Habits.swift in Sources */,
 				5B64B9022EEF9335296B826B /* History.swift in Sources */,
+				91998EF16D090453D572C2CF /* LimitedApps.swift in Sources */,
 				4EF19DA772EEEEFE0A9F2267 /* LogSection.swift in Sources */,
 				B222377927215CDFB2D5F03A /* Monitoring.swift in Sources */,
 				9CF9DCA972324E7E26E3ED6B /* Placement.swift in Sources */,
@@ -467,7 +492,6 @@
 				4B3EA528D1DC6C4BD2E4D8A2 /* Sticker.swift in Sources */,
 				0420EE0DD6728B7919AD6F14 /* TenpApp.swift in Sources */,
 				E14F4B2A30344960B05A67FE /* TenpSettings.swift in Sources */,
-				86DF22BAA75A2366D7874D20 /* TouchSetup.swift in Sources */,
 				74BFDCB064D987B75E5C72C8 /* TouchTime.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

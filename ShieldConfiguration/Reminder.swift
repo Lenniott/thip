@@ -4,14 +4,17 @@ import UIKit
 
 final class Reminder: ShieldConfigurationDataSource {
     private func screen() -> ShieldConfiguration {
-        ShieldConfiguration(
+        let habit = ScheduleStore.currentHabit
+        var button = "Close"
+        if #available(iOS 26.5, *), habit != nil { button = "Open THIP" }
+        return ShieldConfiguration(
             backgroundBlurStyle: .systemMaterial,
             icon: UIImage(systemName: "heart.fill")?.withTintColor(.systemPink, renderingMode: .alwaysOriginal),
-            title: .init(text: "THIP", color: .label),
-            subtitle: .init(text: TouchTime.savedReportUnit?.reminder ?? TouchTime.generalReminder,
+            title: .init(text: habit?.name ?? "THIP", color: .label),
+            subtitle: .init(text: habit.map { "You set aside \($0.minutes) minutes for this habit. Open THIP for your timer and resources." } ?? TouchTime.generalReminder,
                             color: .secondaryLabel),
-            primaryButtonLabel: .init(text: "Close", color: .white),
-            primaryButtonBackgroundColor: .systemIndigo
+            primaryButtonLabel: .init(text: button, color: .white),
+            primaryButtonBackgroundColor: .systemPink
         )
     }
 

@@ -1,0 +1,22 @@
+name: RoomExample
+packages:
+  HitherKit:
+    path: ..
+targets:
+  RoomExample:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [ExampleApp.swift]
+    dependencies:
+      - package: HitherKit
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: example.RoomExample
+        SWIFT_VERSION: "5.0"
+        INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: Learn and recognise rooms using nearby Bluetooth signals.
+        INFOPLIST_KEY_NSMotionUsageDescription: Detect movement and changes in floor height.
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: Range registered iBeacons and capture optional location and Wi-Fi readings.
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES

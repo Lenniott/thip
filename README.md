@@ -16,7 +16,7 @@ A successful scan, code or finished wait skips the current merged window.
 Use **Settings → Lost NFC → Wait 10 minutes** for recovery without a code.
 The deadline survives closing tenp. An earlier scheduled end still wins.
 Schedules and key replacement are unavailable while locked. One sticker
-can be registered at a time. There is no app exception list.
+can be registered at a time. Each habit can keep up to two apps available during its locks.
 
 The app and Device Activity monitor share an App Group and the existing
 named shield store. Each distinct clock boundary starts a daily monitor
@@ -126,7 +126,7 @@ the standalone Swift checks for matching, code verification and persistence.
 
 ```sh
 mkdir -p DerivedData
-xcrun swiftc -D DEBUG Shared/Schedule.swift THIP/ScheduleFile.swift Shared/TouchTime.swift THIP/Sticker.swift THIP/ActivityLog.swift Tests/main.swift -o DerivedData/StickerTests &&
+xcrun swiftc -D DEBUG Shared/Schedule.swift Shared/Habit.swift Brick/ScheduleFile.swift Shared/TouchTime.swift Brick/Sticker.swift Brick/ActivityLog.swift Tests/main.swift -o DerivedData/StickerTests &&
 DerivedData/StickerTests
 ```
 

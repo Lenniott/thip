@@ -7,8 +7,21 @@ enum ScheduleStore {
         shields.shield.applicationCategories != nil || shields.shield.webDomainCategories != nil
     }
 
+    static var currentHabit: Habit? {
+        guard let url = FileManager.default.containerURL(
+            forSecurityApplicationGroupIdentifier: "group.com.benjaminmizrany.tenp.b126eb4fc.release"
+        )?.appendingPathComponent("schedule.json"),
+              let data = try? Data(contentsOf: url),
+              let plan = try? JSONDecoder().decode(Schedule.self, from: data),
+              let end = plan.current?.end, end > Date() else { return nil }
+        return plan.activeHabit
+    }
+
     // The extension and app must not race an unlock against a late callback.
-    static func update(_ action: Schedule.Action = .check, rules: [Rule]? = nil) throws -> Schedule {
+    static func update(_ action: Schedule.Action = .check, rules: [Rule]? = nil,
+                       habits: [Habit]? = nil,
+                       window: UUID? = nil, region: (UUID, Bool)? = nil,
+                       reason: String? = nil, sessionID: UUID? = nil) throws -> Schedule {
         guard let directory = FileManager.default.containerURL(
             forSecurityApplicationGroupIdentifier: "group.com.benjaminmizrany.tenp.b126eb4fc.release"
         ) else { throw CocoaError(.fileNoSuchFile) }
@@ -40,12 +53,44 @@ enum ScheduleStore {
                 plan.skippedUntil = plan.windows(near: now).first { $0.contains(now) }?.upperBound
             }
         }
-        let locked = plan.resolve(action, now: now, shielded: shielded, windows: plan.windows(near: now))
+        if let habits {
+            guard !shielded else { throw CocoaError(.fileWriteNoPermission) }
+            let unchanged = habits.filter { habit in
+                previous.habits?.contains { $0.id == habit.id && $0.place == habit.place } == true
+            }
+            plan.inside = (plan.inside ?? []).intersection(unchanged.map(\.id))
+            plan.habits = habits
+        }
+        if let (id, present) = region {
+            var inside = plan.inside ?? []
+            if present { inside.insert(id) } else { inside.remove(id) }
+            plan.inside = inside
+        }
+        switch action {
+        case .unlock, .wait:
+            // The last scan or code must never end a newer session.
+            guard plan.current?.id == sessionID else { return plan }
+            if plan.activeHabit != nil {
+                guard let reason, !reason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return plan }
+                plan.pendingReason = reason
+            }
+        default: break
+        }
+        var locked = plan.resolve(action, now: now, shielded: shielded, windows: plan.windows(near: now))
+        if let window, !locked {
+            locked = plan.trigger(window: window, now: now, shielded: locked)
+        }
         if plan != previous {
             try JSONEncoder().encode(plan).write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
         }
         if locked {
-            if shields.shield.applicationCategories != .all() { shields.shield.applicationCategories = .all() }
+            let selected = plan.activeHabit?.allowedApps.flatMap {
+                try? JSONDecoder().decode(Set<ApplicationToken>.self, from: $0)
+            } ?? []
+            let tokens = selected.count <= Habit.appExceptionLimit ? selected : []
+            if shields.shield.applicationCategories != .all(except: tokens) {
+                shields.shield.applicationCategories = .all(except: tokens)
+            }
             if shields.shield.webDomainCategories != .all() { shields.shield.webDomainCategories = .all() }
         } else if shielded {
             shields.clearAllSettings()

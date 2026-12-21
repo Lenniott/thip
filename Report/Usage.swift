@@ -45,14 +45,6 @@ struct UsageList: View {
     var dailyAverage = false
     private let unit = TouchTime.currentReportUnit
 
-    private func touchLabel(_ seconds: TimeInterval) -> String? {
-        guard let value = TouchTime.dailyTouches(weeklySeconds: seconds, minutes: unit.minutes) else { return nil }
-        let rounded = (value * 10).rounded() / 10
-        let amount = rounded == 0 ? "<0.1" : rounded.formatted(.number.precision(.fractionLength(0...1)))
-        let suffix = rounded == 1 ? "unit/day" : "units/day"
-        return "\(amount) \(unit.unitName) \(suffix)"
-    }
-
     private func timeLabel(_ total: TimeInterval) -> String {
         let dailyAverage = self.dailyAverage || unit.minutes > 0
         let seconds = dailyAverage ? total / 7 : total
@@ -69,7 +61,7 @@ struct UsageList: View {
                     Label(row.id).lineLimit(1).frame(minWidth: 90, alignment: .leading)
                     Spacer()
                     VStack(alignment: .trailing, spacing: 3) {
-                        if let label = touchLabel(row.seconds) {
+                        if let label = unit.dailyLabel(row.seconds) {
                             Text(label).font(.subheadline.bold())
                                 .lineLimit(1).minimumScaleFactor(0.8)
                                 .accessibilityLabel(label)

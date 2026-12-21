@@ -7,7 +7,6 @@ struct TenpSettings: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject private var reader = Scanner()
     let replace: () -> Void
-    @AppStorage("touchTimes") private var touchTimes = Data()
     @State private var matched = false
     #if DEBUG
     @AppStorage("developerMode") private var developer = false
@@ -19,14 +18,16 @@ struct TenpSettings: View {
                 if model.shielded {
                     NavigationLink("Lost NFC") {
                         List {
+                            if model.plan.activeHabit != nil { UnlockReason(model: model) }
                             NavigationLink("Enter recovery code") { CodeEntry(model: model) }
+                                .disabled(!model.hasReason)
                             if let end = model.plan.deadline {
                                 Text(timerInterval: Date.distantPast...end).monospacedDigit()
                             } else {
                                 Button("Wait 10 minutes") {
                                     model.startWait()
                                     if model.plan.deadline != nil { dismiss() }
-                                }
+                                }.disabled(!model.hasReason)
                             }
                             if let issue = model.issue { Text(issue) }
                         }.navigationTitle("Lost NFC")
@@ -46,9 +47,6 @@ struct TenpSettings: View {
                     }.disabled(!model.canEdit || reader.active)
                 }
                 Section {
-                    let unitName = (try? JSONDecoder().decode(TouchTime.self, from: touchTimes))?.unitName
-                        ?? TouchTime.currentReportUnit.unitName
-                    NavigationLink("\(unitName) unit") { TouchSetup() }
                     NavigationLink("FAQ") { FAQ() }
                     NavigationLink("Privacy policy") { PrivacyPolicy() }
                 } footer: { Text(version) }

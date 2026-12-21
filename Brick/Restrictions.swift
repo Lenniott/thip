@@ -1,3 +1,4 @@
+import UIKit
 import Combine
 import FamilyControls
 import Foundation
@@ -12,12 +13,15 @@ final class Restrictions: ObservableObject {
         case unauthorized = "Not authorised"
     }
 
+    @Published var unlockReason = ""
+    let locations = HabitLocations()
     private let center = AuthorizationCenter.shared
     private let store = ScheduleStore.shields
     @Published private(set) var plan = Schedule()
     @Published private(set) var nextChange: Date?
     @Published var issue: String?
     private var lastUpdate = Date.distantPast
+    private var scheduleRetry: Date?
     private var observation: AnyCancellable?
     @Published private(set) var authorization = AuthorizationStatus.notDetermined
     @Published private(set) var state = State.unknown
@@ -34,19 +38,30 @@ final class Restrictions: ObservableObject {
     var canEdit: Bool { !shielded && !requesting && !storageError }
 
     init() {
-        do {
-            sticker = try JSONDecoder().decode(Sticker.self, from: Data(contentsOf: file))
-        } catch CocoaError.fileReadNoSuchFile {
-            log("No saved sticker.")
-        } catch {
-            storageError = true
-            log("Cannot read sticker. Restart thip or revoke access in Settings.")
-        }
-        if let sticker { log(sticker.setupComplete ? "Key loaded. Setup complete." : "Key loaded. Recovery test pending.") }
         reconcile(snapshot: true)
+        locations.updated = { [weak self] in self?.reconcile() }
+        if !storageError, let habits = plan.habits { locations.sync(habits) }
         observation = center.$authorizationStatus
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.refresh() }
+    }
+
+    private func loadStickerIfNeeded() {
+        guard sticker == nil else { return }
+        guard UIApplication.shared.isProtectedDataAvailable else {
+            storageError = true
+            return
+        }
+        do {
+            sticker = try JSONDecoder().decode(Sticker.self, from: Data(contentsOf: file))
+            storageError = false
+            log("Sticker loaded.")
+        } catch CocoaError.fileReadNoSuchFile {
+            storageError = shielded || ScheduleStore.shielded
+        } catch {
+            storageError = true
+            log("Sticker read failed: \((error as NSError).code).")
+        }
     }
 
     var approved: Bool {
@@ -68,7 +83,7 @@ final class Restrictions: ObservableObject {
         shielded = apps != nil || web != nil
         if !approved {
             state = shielded ? .unknown : .unauthorized
-        } else if apps == .all() && web == .all() {
+        } else if apps != nil && web == .all() {
             state = .configured
         } else if apps == nil && web == nil {
             state = .clear
@@ -83,9 +98,11 @@ final class Restrictions: ObservableObject {
     }
 
     func reconcile(snapshot: Bool = false) {
+        if snapshot || storageError { loadStickerIfNeeded() }
         do {
             let previous = plan
             plan = try ScheduleStore.update()
+            if previous.current?.id != plan.current?.id { unlockReason = "" }
             if previous.deadline != nil && plan.deadline == nil {
                 issue = nil
                 log("Recovery wait ended.")
@@ -95,12 +112,18 @@ final class Restrictions: ObservableObject {
             }
             updateSummary()
         } catch {
+            scheduleRetry = Date().addingTimeInterval(15)
             issue = "Couldn’t load your schedule. Reopen thip to retry."
         }
         refresh(snapshot: snapshot)
     }
 
     private func updateSummary() {
+        scheduleRetry = nil
+        if plan.current == nil, UIApplication.shared.isProtectedDataAvailable, TouchTime.savedReportUnit != plan.reportHabit {
+            do { try TouchTime.publish(plan.reportHabit) }
+            catch { issue = "Couldn’t refresh the habit in the usage report." }
+        }
         let now = Date()
         lastUpdate = now
         let spans = plan.windows(near: now)
@@ -110,15 +133,24 @@ final class Restrictions: ObservableObject {
 
     func tick() {
         let now = Date()
+        if let scheduleRetry {
+            if now >= scheduleRetry { reconcile() }
+            return
+        }
         if now >= (plan.deadline ?? .distantFuture) || now >= (nextChange ?? .distantFuture)
             || now.timeIntervalSince(lastUpdate) >= 60 || now < lastUpdate {
             reconcile()
         }
     }
 
+    var hasReason: Bool {
+        plan.activeHabit == nil || !unlockReason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
     func startWait() {
+        guard hasReason else { return }
         do {
-            plan = try ScheduleStore.update(.wait)
+            plan = try ScheduleStore.update(.wait, reason: unlockReason, sessionID: plan.current?.id)
             guard let deadline = plan.deadline else { reconcile(); return }
             log("Delayed recovery started.")
             try Monitoring.wake(at: deadline)
@@ -126,6 +158,32 @@ final class Restrictions: ObservableObject {
             issue = plan.deadline == nil ? "Couldn’t start the wait. Try again." :
                 "Your wait is saved. Open thip when the countdown ends to unlock."
             log("Recovery monitor unavailable.")
+        }
+    }
+
+    func changeHabits(_ habits: [Habit]) async -> Bool {
+        issue = nil
+        guard canEdit, sticker?.setupComplete == true, habits.allSatisfy(\.valid),
+              await authorise(), canEdit else {
+            issue = "Finish setup and allow Screen Time to save habits."
+            return false
+        }
+        let previous = plan.habits ?? []
+        do {
+            let inside = (plan.inside ?? []).filter { id in
+                previous.first { $0.id == id }?.place == habits.first { $0.id == id }?.place
+            }
+            try Monitoring.installHabits(habits, replacing: previous, inside: inside)
+            plan = try ScheduleStore.update(habits: habits)
+            locations.sync(habits)
+            updateSummary()
+            refresh()
+            return true
+        } catch {
+            issue = error.localizedDescription
+            do { try Monitoring.installHabits(previous, replacing: [], inside: plan.inside ?? []) }
+            catch { issue = "Check your Screen Time permissions and save again to restore monitoring." }
+            return false
         }
     }
 
@@ -267,8 +325,9 @@ final class Restrictions: ObservableObject {
     }
 
     func scan(_ identity: Data) -> String? {
+        loadStickerIfNeeded()
         refresh()
-        guard shielded, sticker?.matches(identity) == true else {
+        guard shielded, hasReason, sticker?.matches(identity) == true else {
             log("Unlock rejected. No match for active lock.")
             return "Sticker does not match the active lock."
         }
@@ -278,8 +337,9 @@ final class Restrictions: ObservableObject {
     }
 
     func recover(_ code: String) -> Bool {
+        loadStickerIfNeeded()
         refresh()
-        guard shielded, sticker?.accepts(code: code) == true else {
+        guard shielded, hasReason, sticker?.accepts(code: code) == true else {
             log("Recovery code rejected.")
             return false
         }
@@ -301,7 +361,8 @@ final class Restrictions: ObservableObject {
         issue = nil
         log("Clearing app and website shields.")
         do {
-            plan = try ScheduleStore.update(.unlock)
+            plan = try ScheduleStore.update(.unlock, reason: unlockReason, sessionID: plan.current?.id)
+            unlockReason = ""
             updateSummary()
         } catch {
             store.clearAllSettings()

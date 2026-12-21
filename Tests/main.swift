@@ -201,3 +201,53 @@ func testScheduleSharing() throws {
 }
 try testScheduleSharing()
 print("Whole schedule sharing and invalid file checks passed.")
+
+let morning = Rule(start: 420, end: 540)
+let evening = Rule(start: 1140, end: 1260)
+let habit = Habit(name: "Run", prepare: 5, doing: 25, reflect: 5, windows: [morning, evening],
+                  note: "Take the park route", video: "https://example.com/run.mp4")
+precondition(habit.valid && habit.minutes == 35)
+precondition(habit.descriptionForSharing.contains(habit.note) && habit.descriptionForSharing.contains(habit.video))
+var habitPlan = Schedule(habits: [habit])
+let wake = Calendar.current.startOfDay(for: .now).addingTimeInterval(8 * 3600)
+precondition(!habitPlan.trigger(window: evening.id, now: wake, shielded: false))
+precondition(habitPlan.trigger(window: morning.id, now: wake, shielded: false))
+precondition(habitPlan.current?.end == wake.addingTimeInterval(2100))
+habitPlan.pendingReason = "I don’t have time"
+precondition(habitPlan.resolve(.wait, now: wake, shielded: true, windows: []))
+habitPlan = try JSONDecoder().decode(Schedule.self, from: JSONEncoder().encode(habitPlan))
+precondition(habitPlan.resolve(.check, now: wake.addingTimeInterval(599), shielded: true, windows: []))
+precondition(!habitPlan.resolve(.check, now: wake.addingTimeInterval(601), shielded: true, windows: []))
+precondition(habitPlan.sessions?.last?.reason == "I don’t have time")
+precondition(habitPlan.sessions?.last?.lost == 1500)
+precondition(!habitPlan.trigger(window: morning.id, now: wake.addingTimeInterval(602), shielded: false))
+precondition(habitPlan.trigger(window: evening.id, now: wake.addingTimeInterval(43200), shielded: false))
+precondition(!habitPlan.resolve(.check, now: wake.addingTimeInterval(45300), shielded: true, windows: []))
+precondition(habitPlan.sessions?.last?.reason == nil)
+print("Habit windows, combined time, sharing, recovery and reason logging passed.")
+
+var placeHabit = habit
+placeHabit.place = .init(latitude: 51, longitude: 0)
+var placePlan = Schedule(habits: [placeHabit])
+precondition(!placePlan.trigger(window: morning.id, now: wake, shielded: false))
+placePlan.inside = [placeHabit.id]
+precondition(placePlan.trigger(window: morning.id, now: wake, shielded: false))
+placePlan.pendingReason = "Other"
+precondition(!placePlan.resolve(.unlock, now: wake.addingTimeInterval(20), shielded: true, windows: []))
+precondition(placePlan.sessions?.last?.reason == "Other" && placePlan.pendingReason == nil)
+let originalPlan = try JSONDecoder().decode(Schedule.self, from: Data(#"{"rules":[],"scheduled":false}"#.utf8))
+precondition(originalPlan.habits == nil && originalPlan.activeHabit == nil)
+print("Location gating, immediate recovery and legacy schedule decoding passed.")
+
+var reportPlan = Schedule()
+precondition(reportPlan.reportHabit.dailyLabel(3600) == nil)
+let stretchSession = LockSession(start: wake, end: wake.addingTimeInterval(600),
+                                 habitID: UUID(), habitName: "Stretch", finished: wake.addingTimeInterval(600))
+let fixedSession = LockSession(start: wake.addingTimeInterval(700), end: wake.addingTimeInterval(800))
+reportPlan.sessions = [stretchSession, fixedSession]
+precondition(reportPlan.reportHabit.dailyLabel(30 * 60 * 7) == "3 stretches/day")
+precondition(reportPlan.reportHabit.dailyLabel(10 * 60 * 7) == "1 stretch/day")
+reportPlan.sessions?.append(LockSession(start: wake.addingTimeInterval(900), end: wake.addingTimeInterval(2700),
+                                        habitID: UUID(), habitName: "Run", finished: wake.addingTimeInterval(1200)))
+precondition(reportPlan.reportHabit.dailyLabel(60 * 60 * 7) == "2 runs/day")
+print("Latest habit comparison, fixed locks and planned duration passed.")
