@@ -10,12 +10,15 @@ enum Monitoring {
     // A daily wake at each distinct boundary lets short windows work even
     // with iOS's 15-minute minimum. Only the shared weekly plan sets policy.
     static func install(_ rules: [Rule]) throws {
-        let minutes = Set(rules.filter(\.enabled).flatMap { [$0.start, $0.end] })
-        let existing = Set(center.activities.filter { $0.rawValue.hasPrefix("tenp.time.") })
+        try boundaries(Set(rules.filter(\.enabled).flatMap { [$0.start, $0.end] }), prefix: "tenp.time.")
+    }
+
+    private static func boundaries(_ minutes: Set<Int>, prefix: String) throws {
+        let existing = Set(center.activities.filter { $0.rawValue.hasPrefix(prefix) })
         var wanted = Set<DeviceActivityName>()
         do {
             for minute in minutes {
-                let name = DeviceActivityName("tenp.time.\(minute)")
+                let name = DeviceActivityName(prefix + String(minute))
                 wanted.insert(name)
                 guard !existing.contains(name) else { continue }
                 let start = DateComponents(hour: minute / 60, minute: minute % 60, second: 0)
@@ -32,10 +35,12 @@ enum Monitoring {
     }
 
     static func installHabits(_ habits: [Habit], replacing old: [Habit], inside: Set<UUID>) throws {
+        let timed = habits.filter { $0.enabled && ($0.kind == .detox || $0.kind == .focus) }
+        try boundaries(Set(timed.flatMap(\.windows).flatMap { [$0.start, $0.end] }), prefix: "thip.clock.")
         let prefix = "thip.habit."
         let existing = Set(center.activities.filter { $0.rawValue.hasPrefix(prefix) })
         var wanted = Set<DeviceActivityName>()
-        for habit in habits where habit.enabled {
+        for habit in habits where habit.enabled && habit.kind == nil {
             let included = try habit.selection.map { try JSONDecoder().decode(FamilyActivitySelection.self, from: $0) }
             let excluded = try habit.exclusions.map { try JSONDecoder().decode(FamilyActivitySelection.self, from: $0) }
             let tokens = (included?.applicationTokens ?? []).subtracting(excluded?.applicationTokens ?? [])
@@ -63,6 +68,41 @@ enum Monitoring {
             }
         }
         stop(existing.subtracting(wanted))
+    }
+
+    static func monitorVisit(_ plan: Schedule) throws {
+        let prefix = "thip.room."
+        let existing = Set(center.activities.filter { $0.rawValue.hasPrefix(prefix) })
+        let limits = (plan.habits ?? []).filter {
+            $0.kind == .limit && $0.roomID == plan.roomID && plan.eligible($0)
+        }
+        guard let visit = plan.visit, !limits.isEmpty else {
+            stop(existing)
+            return
+        }
+        let name = DeviceActivityName(prefix + visit.uuidString)
+        stop(existing.subtracting([name]))
+        guard !existing.contains(name) else { return }
+        var events: [DeviceActivityEvent.Name: DeviceActivityEvent] = [:]
+        for habit in limits {
+            guard let data = habit.selection else { throw HabitError.emptyApps }
+            let apps = try JSONDecoder().decode(FamilyActivitySelection.self, from: data)
+            guard !apps.applicationTokens.isEmpty || !apps.categoryTokens.isEmpty else { throw HabitError.emptyApps }
+            let threshold = DateComponents(minute: habit.threshold)
+            if #available(iOS 17.4, *) {
+                events[.init(habit.id.uuidString)] = DeviceActivityEvent(applications: apps.applicationTokens,
+                    categories: apps.categoryTokens, threshold: threshold, includesPastActivity: false)
+            } else {
+                events[.init(habit.id.uuidString)] = DeviceActivityEvent(applications: apps.applicationTokens,
+                    categories: apps.categoryTokens, threshold: threshold)
+            }
+        }
+        let now = Date()
+        let fields: Set<Calendar.Component> = [.year, .month, .day, .hour, .minute, .second]
+        try center.startMonitoring(name, during: DeviceActivitySchedule(
+            intervalStart: Calendar.current.dateComponents(fields, from: now),
+            intervalEnd: Calendar.current.dateComponents(fields, from: now.addingTimeInterval(23 * 3600)),
+            repeats: false), events: events)
     }
 
     enum HabitError: LocalizedError {

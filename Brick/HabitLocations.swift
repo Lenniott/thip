@@ -13,6 +13,10 @@ final class HabitLocations: NSObject, ObservableObject, CLLocationManagerDelegat
         manager.delegate = self
     }
 
+    func requestAccess() {
+        manager.requestAlwaysAuthorization()
+    }
+
     func chooseHere() {
         issue = nil
         picking = true
@@ -28,6 +32,11 @@ final class HabitLocations: NSObject, ObservableObject, CLLocationManagerDelegat
 
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         if picking { chooseHere() }
+        if manager.authorizationStatus == .denied || manager.authorizationStatus == .restricted {
+            for region in manager.monitoredRegions {
+                locationManager(manager, didDetermineState: .unknown, for: region)
+            }
+        }
     }
 
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
@@ -40,15 +49,19 @@ final class HabitLocations: NSObject, ObservableObject, CLLocationManagerDelegat
         issue = error.localizedDescription
     }
 
-    func sync(_ habits: [Habit]) {
-        let active = habits.filter { $0.enabled && $0.place != nil }
-        for region in manager.monitoredRegions where !active.contains(where: { $0.id.uuidString == region.identifier }) {
+    func sync(_ plan: Schedule) {
+        let active = (plan.habits ?? []).filter(\.enabled)
+        var places: [UUID: Habit.Place] = [:]
+        for habit in active where habit.kind == nil { places[habit.id] = habit.place }
+        if let home = plan.home {
+            places[home.id] = home.place
+        }
+        for region in manager.monitoredRegions where !places.keys.contains(where: { $0.uuidString == region.identifier }) {
             manager.stopMonitoring(for: region)
         }
-        for habit in active {
-            guard let place = habit.place else { continue }
+        for (id, place) in places {
             let region = CLCircularRegion(center: .init(latitude: place.latitude, longitude: place.longitude),
-                                          radius: 150, identifier: habit.id.uuidString)
+                                          radius: 150, identifier: id.uuidString)
             if manager.monitoredRegions.contains(where: { ($0 as? CLCircularRegion)?.center.latitude == place.latitude &&
                 ($0 as? CLCircularRegion)?.center.longitude == place.longitude && $0.identifier == region.identifier }) {
                 manager.requestState(for: region)
@@ -62,17 +75,29 @@ final class HabitLocations: NSObject, ObservableObject, CLLocationManagerDelegat
         manager.requestState(for: region)
     }
 
+    func locationManager(_ manager: CLLocationManager, didEnterRegion region: CLRegion) {
+        manager.requestState(for: region)
+    }
+
+    func locationManager(_ manager: CLLocationManager, didExitRegion region: CLRegion) {
+        manager.requestState(for: region)
+    }
+
     func locationManager(_ manager: CLLocationManager, didDetermineState state: CLRegionState, for region: CLRegion) {
         guard let id = UUID(uuidString: region.identifier) else { return }
         do {
             let plan = try ScheduleStore.update(region: (id, state == .inside))
+            defer { updated?() }
             let habits = plan.habits ?? []
-            try Monitoring.installHabits(habits, replacing: habits, inside: plan.inside ?? [])
-            updated?()
+            if id != plan.home?.id {
+                try Monitoring.installHabits(habits, replacing: habits, inside: plan.inside ?? [])
+            }
+            try Monitoring.monitorVisit(plan)
         } catch { issue = error.localizedDescription }
     }
 
     func locationManager(_ manager: CLLocationManager, monitoringDidFailFor region: CLRegion?, withError error: Error) {
+        if let region { locationManager(manager, didDetermineState: .unknown, for: region) }
         issue = error.localizedDescription
     }
 }

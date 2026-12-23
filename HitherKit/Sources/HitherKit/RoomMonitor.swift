@@ -10,7 +10,7 @@ public final class RoomMonitor: NSObject, ObservableObject {
     @Published public internal(set) var radio = "Unchecked"
     @Published public internal(set) var permission = "Checking"
     @Published public private(set) var issue: String?
-    @Published public var windowSeconds = UserDefaults.standard.object(forKey: "HitherKit.window") as? Int ?? 8 {
+    @Published public var windowSeconds = UserDefaults.standard.object(forKey: "HitherKit.window") as? Int ?? 3 {
         didSet {
             if !(1...60).contains(windowSeconds) {
                 windowSeconds = min(60, max(1, windowSeconds))
@@ -29,7 +29,10 @@ public final class RoomMonitor: NSObject, ObservableObject {
         }
     }
 
-    let rooms = RoomTracker()
+    #if DEBUG
+    public let readerLog = RoomReaderLog()
+    #endif
+    public let rooms = RoomTracker()
     @Published var roomScanning = false
     var central: CBCentralManager?
     public enum Mode { case automatic, watch }
@@ -70,6 +73,10 @@ public final class RoomMonitor: NSObject, ObservableObject {
     /// Request a location fix for Watch or calibration only after a user opts in.
     public func requestLocationAccess() {
         sensors.request()
+    }
+
+    public func requestBluetoothAccess() {
+        refresh(request: true)
     }
 
     public func start(mode: Mode = .automatic) {
@@ -177,6 +184,30 @@ public final class RoomMonitor: NSObject, ObservableObject {
         if let arrival = value?.arrival {
             UserDefaults.standard.set(arrival.id.uuidString, forKey: "HitherKit.lastRoom")
         }
+        #if DEBUG
+        if let value {
+            readerLog.record("room.prediction", at: now) { [mode, windowSeconds] session in
+                var fields = point.summary()
+                fields.removeValue(forKey: "durationSec")
+                fields["readingTime"] = String(now.timeIntervalSince1970)
+                fields["mode"] = mode == .watch ? "watch" : "automatic"
+                fields["voteWindowSeconds"] = String(windowSeconds)
+                fields["candidate"] = value.candidate?.name ?? "unknown"
+                fields["room"] = value.room?.name ?? "unknown"
+                fields["arrival"] = value.arrival?.name
+                fields["candidateId"] = value.candidate?.id.uuidString
+                fields["roomId"] = value.room?.id.uuidString
+                fields["floorHint"] = value.floorHint.map { String($0) }
+                fields["relativeHeight"] = value.relativeHeight.map { String($0) }
+                fields["moving"] = value.moving.map { String($0) }
+                fields["dwellSeconds"] = String(value.dwell)
+                fields["signalWindowSeconds"] = String(value.signalWindowSeconds)
+                for (roomID, score) in value.roomScores { fields["score.\(roomID)"] = String(score) }
+                fields["bluetoothLevels"] = RoomMatch.encodedLevels(value.bluetoothLevels, launch: session)
+                return fields
+            }
+        }
+        #endif
         reading = value
     }
 }

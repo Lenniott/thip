@@ -1,17 +1,23 @@
 import Foundation
 
-enum Area: String, Codable, CaseIterable {
+public enum Area: String, Codable, CaseIterable {
     case unspecified = "Unassigned"
+    case basement = "Basement"
     case ground = "Ground floor"
     case upper = "Upstairs"
+    case second = "Second floor"
+    case third = "Third floor"
     case hallway = "Hallway"
     case landing = "Landing"
     case stairs = "Stairs"
 
     var floor: Int? {
         switch self {
+        case .basement: -1
         case .ground, .hallway: 0
         case .upper, .landing: 1
+        case .second: 2
+        case .third: 3
         default: nil
         }
     }

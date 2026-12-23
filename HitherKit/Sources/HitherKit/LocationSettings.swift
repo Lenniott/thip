@@ -73,6 +73,9 @@ private struct MonitoringLifecycle: ViewModifier {
                 monitor.rooms.leaveGuide()
             }
             monitor.reconcile()
+            if phase == .active, enabled, monitor.running, monitor.mode == .automatic {
+                background.start()
+            }
         }
         .onChange(of: background.available) { monitor.reconcile() }
     }

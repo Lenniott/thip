@@ -17,8 +17,9 @@ final class Monitor: DeviceActivityMonitor {
         super.eventDidReachThreshold(event, activity: activity)
         guard let id = UUID(uuidString: event.rawValue) else { return }
         do {
-            let plan = try ScheduleStore.update(window: id)
-            if plan.activeHabit != nil, let end = plan.manualEnd {
+            let visit = UUID(uuidString: String(activity.rawValue.dropFirst("thip.room.".count)))
+            let plan = try ScheduleStore.update(window: id, visit: visit)
+            if plan.activeHabit?.kind != .reminder, plan.activeHabit != nil, let end = plan.manualEnd {
                 try Monitoring.wake(at: end, manual: true)
             }
         } catch {

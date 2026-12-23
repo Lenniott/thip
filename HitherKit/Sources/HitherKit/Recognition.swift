@@ -5,11 +5,17 @@ public struct RoomInfo: Identifiable, Equatable {
     public let name: String
     public let floor: Int?
     public let calibrated: Bool
+    public let area: Area
+    public let kind: String?
+    public let connector: Bool
 
     init(_ room: Room) {
         id = room.id
         name = room.name
         floor = room.area?.floor
+        area = room.area ?? .unspecified
+        kind = room.kind
+        connector = room.connector == true
         calibrated = room.centre != nil || room.ready
     }
 }
@@ -33,6 +39,8 @@ public struct RoomReading {
     public let beacons: [BeaconReading]
     /// Latest interval only. May contain sensitive location and network data.
     public let sensors: PointData
+    let signalWindowSeconds: TimeInterval
+    let roomScores: [UUID: Double]
     public let beaconSamples: [BeaconSample]
 }
 
@@ -59,13 +67,15 @@ struct Recognition {
     private let start: Date
 
     init(rooms: [Room], spacing: Double, seconds: Int, start: Date, occupied: UUID? = nil) {
+        let rooms = rooms.filter { $0.connector != true }
         self.rooms = rooms
         self.spacing = spacing
         self.start = start
         vote = RoomVote(seconds: seconds, occupied: occupied)
         profiles = WatchProfile.contrasted(Dictionary(rooms.map { ($0.id, WatchProfile(room: $0)) },
                                                       uniquingKeysWith: { first, _ in first }))
-        twoFloors = rooms.contains { $0.area?.floor == 0 } && rooms.contains { $0.area?.floor == 1 }
+        // RelativeFloor's binary altitude gate can only represent ground and upstairs.
+        twoFloors = Set(rooms.compactMap { $0.area?.floor }) == [0, 1]
     }
 
     mutating func add(_ sample: SignalObservation) {
@@ -108,6 +118,7 @@ struct Recognition {
         return RoomReading(timestamp: now, candidate: candidate.map(RoomInfo.init), room: winner.map(RoomInfo.init),
                            arrival: arrival.map(RoomInfo.init), dwell: stay.map { now.timeIntervalSince($0.start) } ?? 0, floorHint: floor.hint,
                            relativeHeight: metres, moving: moving, bluetoothLevels: current.levels,
-                           beacons: beacons, sensors: point, beaconSamples: beaconSamples)
+                           beacons: beacons, sensors: point, signalWindowSeconds: current.duration,
+                           roomScores: current.match.scores, beaconSamples: beaconSamples)
     }
 }

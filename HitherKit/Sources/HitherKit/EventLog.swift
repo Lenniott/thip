@@ -3,7 +3,7 @@ import Foundation
 struct Event: Encodable, Identifiable {
     let id = UUID()
     let schemaVersion = 1
-    let timestamp = Date()
+    let timestamp: Date
     let elapsedMs: Int
     let sessionId: UUID
     let type: String
@@ -38,9 +38,9 @@ struct EventLog {
         return events
     }
 
-    func append(_ type: String, _ data: [String: String]) throws -> Event {
+    func append(_ type: String, _ data: [String: String], at time: Date = Date()) throws -> Event {
         let elapsed = ProcessInfo.processInfo.systemUptime - start
-        let event = Event(elapsedMs: Int(elapsed * 1000), sessionId: sessionId, type: type, data: data)
+        let event = Event(timestamp: time, elapsedMs: Int(elapsed * 1000), sessionId: sessionId, type: type, data: data)
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
         var line = try encoder.encode(event)
@@ -56,8 +56,8 @@ struct EventLog {
         return event
     }
 
-    func export(all: Bool) throws -> URL {
-        let destination = files.temporaryDirectory.appendingPathComponent("Hither-\(UUID()).jsonl")
+    func export(all: Bool, prefix: String = "Hither") throws -> URL {
+        let destination = files.temporaryDirectory.appendingPathComponent("\(prefix)-\(UUID()).jsonl")
         let sources = try all ? sessions() : [current]
         try Data().write(to: destination)
         let handle = try FileHandle(forWritingTo: destination)

@@ -1,4 +1,5 @@
 import UIKit
+import AVFoundation
 import Combine
 import FamilyControls
 import Foundation
@@ -40,7 +41,7 @@ final class Restrictions: ObservableObject {
     init() {
         reconcile(snapshot: true)
         locations.updated = { [weak self] in self?.reconcile() }
-        if !storageError, let habits = plan.habits { locations.sync(habits) }
+        if !storageError, plan.habits != nil { locations.sync(plan) }
         observation = center.$authorizationStatus
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.refresh() }
@@ -127,8 +128,17 @@ final class Restrictions: ObservableObject {
         let now = Date()
         lastUpdate = now
         let spans = plan.windows(near: now)
+        let timed = (plan.habits ?? []).filter {
+            plan.eligible($0) && ($0.kind == .focus || $0.kind == .detox)
+        }
+        let nextHabit = timed.flatMap(\.windows).compactMap { rule in
+            Schedule(rules: [rule]).windows(near: now).first { $0.lowerBound > now }?.lowerBound
+        }.min()
         nextChange = plan.current?.end ?? (plan.scheduled ? spans.first { $0.contains(now) }?.upperBound
             : spans.first { $0.lowerBound > now }?.lowerBound)
+        if plan.current == nil, let nextHabit, nextHabit < (nextChange ?? .distantFuture) {
+            nextChange = nextHabit
+        }
     }
 
     func tick() {
@@ -161,7 +171,39 @@ final class Restrictions: ObservableObject {
         }
     }
 
-    func changeHabits(_ habits: [Habit]) async -> Bool {
+    private let speech = AVSpeechSynthesizer()
+
+    func roomChanged(_ room: UUID?) {
+        do {
+            let previous = plan.current?.id
+            plan = try ScheduleStore.update(.room(room))
+            updateSummary()
+            refresh()
+            if previous != plan.current?.id, let habit = plan.activeHabit,
+               habit.kind == .reminder, habit.readAloud == true {
+                speech.speak(AVSpeechUtterance(string: habit.name))
+            }
+            try Monitoring.monitorVisit(plan)
+        } catch { issue = "Couldn’t update room monitoring. \(error.localizedDescription)" }
+    }
+
+    func finishReminder() {
+        guard plan.activeHabit?.kind == .reminder, let id = plan.current?.id else { return }
+        do {
+            plan = try ScheduleStore.update(.unlock, reason: "Completed", sessionID: id)
+            speech.stopSpeaking(at: .immediate)
+            updateSummary()
+            refresh()
+        } catch { issue = "Couldn’t finish this reminder. Try again." }
+    }
+
+    func setHome(_ home: Schedule.Home) async -> Bool {
+        var habits = plan.habits ?? []
+        for index in habits.indices where habits[index].kind != nil { habits[index].place = home.place }
+        return await changeHabits(habits, home: home)
+    }
+
+    func changeHabits(_ habits: [Habit], home: Schedule.Home? = nil) async -> Bool {
         issue = nil
         guard canEdit, sticker?.setupComplete == true, habits.allSatisfy(\.valid),
               await authorise(), canEdit else {
@@ -174,8 +216,10 @@ final class Restrictions: ObservableObject {
                 previous.first { $0.id == id }?.place == habits.first { $0.id == id }?.place
             }
             try Monitoring.installHabits(habits, replacing: previous, inside: inside)
-            plan = try ScheduleStore.update(habits: habits)
-            locations.sync(habits)
+            plan = try ScheduleStore.update(habits: habits, home: home)
+            locations.sync(plan)
+            do { try Monitoring.monitorVisit(plan) }
+            catch { issue = error.localizedDescription }
             updateSummary()
             refresh()
             return true

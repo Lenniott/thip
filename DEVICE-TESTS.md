@@ -120,3 +120,12 @@ On-device layout in light and dark appearance remains unverified.
 2. Tap **Share entire schedule** and choose AirDrop. On iOS 17 or later, also try bringing the phones together. Accept on the other phone with THIP closed, then repeat with THIP open.
 3. Check the preview and cancel. Confirm the original schedule remains. Repeat and replace it. Verify every rule and enabled state, and confirm the recipient keeps their own unit, sticker and history.
 4. Verify an active time locks immediately on confirmation and the recipient’s sticker unlocks it. Confirm a locked recipient cannot replace a schedule. Edit the sender’s times and verify the recipient’s copy stays unchanged.
+
+## House setup
+
+1. Open **Settings → House setup** while unlocked. Pick Bathroom and a floor. Verify the eight-second reading, then tap **Okay**. Cancel a reading and retry it. Try Bluetooth off and on.
+2. Mark a hallway and landing, change floors and record two bedrooms. Verify that connectors skip recording, the second bedroom gets a unique name and review preserves the walk order. Rename a room and relaunch.
+3. Start **Test walk** with no selected apps. Tap **Correct** on a match and stay in the room. Expect a new prompt only after recognising another room. Choose **Wrong room**, pick the actual room and hold still for eight seconds. Cancel and retry. Tap the calculating circle to report a missed room.
+4. End the test. Choose two apps for Bathroom and tap **Done** in the picker. Confirm the count and checkmarks after reopening the room and relaunching THIP. Cancel a change and verify the original choices persist. Walk into the bathroom with THIP open, then verify both apps are blocked and a third app opens. Walk into another recorded room and check access returns. Repeat with a fixed lock active and check the fixed lock still applies.
+5. On iOS 26 or later, repeat with the Live Activity visible and the phone locked during the move. If detection pauses, reopen THIP and verify fresh room readings update access.
+6. Swipe left on the room and tap **Clear selection**. Reapply the choices, remove Bathroom in review and verify its restrictions clear. Reopen House setup and check the other rooms and selections.

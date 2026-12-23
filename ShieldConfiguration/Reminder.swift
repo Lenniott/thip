@@ -11,7 +11,7 @@ final class Reminder: ShieldConfigurationDataSource {
             backgroundBlurStyle: .systemMaterial,
             icon: UIImage(systemName: "heart.fill")?.withTintColor(.systemPink, renderingMode: .alwaysOriginal),
             title: .init(text: habit?.name ?? "THIP", color: .label),
-            subtitle: .init(text: habit.map { "You set aside \($0.minutes) minutes for this habit. Open THIP for your timer and resources." } ?? TouchTime.generalReminder,
+            subtitle: .init(text: habit.map { $0.kind == .reminder ? "Open THIP to finish your task." : "You set aside \($0.minutes) minutes for this habit. Open THIP for your timer and resources." } ?? TouchTime.generalReminder,
                             color: .secondaryLabel),
             primaryButtonLabel: .init(text: button, color: .white),
             primaryButtonBackgroundColor: .systemPink

@@ -37,10 +37,20 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<false/>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Recognize calibrated rooms using nearby Bluetooth signals for room-based app blocks.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>Detect when you arrive at or leave a habit location while THIP is closed.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Choose your current location for a habit.</string>
+	<string>Choose a habit location or include location in room calibration.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>Use movement and floor height to help recognize calibrated rooms.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>bluetooth-central</string>
+	</array>
 	<key>UTExportedTypeDeclarations</key>
 	<array>
 		<dict>

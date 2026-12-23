@@ -1,4 +1,5 @@
 import Combine
+import HitherKit
 import OSLog
 import SwiftUI
 
@@ -29,12 +30,14 @@ private struct TenpScreen: View {
     let version: String
     @Environment(\.scenePhase) private var phase
     @StateObject private var model = Restrictions()
+    @StateObject private var roomBlocks = RoomBlocks()
     @StateObject private var scanner = Scanner()
+    @AppStorage("roomLearningPrompts") private var prompts = true
+    @State private var learningPrompt: LearningPrompt?
     @State private var settings = false
     @State private var replaceAfterSettings = false
     @State private var register = false
-    @State private var duration = false
-    @State private var minutes = 30
+    @AppStorage("quickLockMinutes") private var minutes = 30
     @State private var history = false
     @State private var unlocking = false
     @State private var editingSchedule: Rule?
@@ -92,7 +95,7 @@ private struct TenpScreen: View {
                     if history {
                         History(sessions: model.plan.sessions ?? [])
                     } else {
-                        Habits(model: model)
+                        Habits(model: model, blocks: roomBlocks, monitor: roomBlocks.monitor)
                         NavigationLink("Fixed schedules") {
                             List { Schedules(restrictions: model) { editingSchedule = $0 } }
                                 .navigationTitle("Fixed schedules")
@@ -136,6 +139,28 @@ private struct TenpScreen: View {
             }.padding(.horizontal, 20).padding(.vertical, 10)
         }
         .background(Color(uiColor: .systemGroupedBackground))
+        .roomMonitoring(roomBlocks.monitor, background: true)
+        .onChange(of: mayLearn, initial: true) { _, enabled in
+            roomBlocks.setLearning(enabled)
+            if !enabled { learningPrompt = nil }
+        }
+        .onReceive(roomBlocks.monitor.$reading) { reading in
+            guard mayLearn, learningPrompt == nil, !settings, !register, incoming == nil, editingSchedule == nil,
+                  let reading, roomBlocks.learningSample(reading) else { return }
+            learningPrompt = LearningPrompt(reading: reading)
+        }
+        .sheet(item: $learningPrompt) { prompt in
+            NavigationStack {
+                LearnRoom(monitor: roomBlocks.monitor, tracker: roomBlocks.monitor.rooms, sample: prompt.reading)
+            }
+        }
+        .onChange(of: model.approved, initial: true) { roomBlocks.setApproved(model.approved) }
+        .onChange(of: model.plan, initial: true) { _, plan in
+            roomBlocks.monitorHabits(plan)
+        }
+        .onChange(of: roomBlocks.detectedRoom, initial: true) { _, room in
+            if model.plan.roomID != room { model.roomChanged(room) }
+        }
         .onOpenURL { url in
             do {
                 incoming = IncomingSchedule(rules: try ScheduleFile.read(url))
@@ -157,7 +182,7 @@ private struct TenpScreen: View {
             if replaceAfterSettings && model.canEdit { register = true }
             replaceAfterSettings = false
         }) {
-            TenpSettings(model: model, version: version) {
+            TenpSettings(model: model, blocks: roomBlocks, version: version) {
                 replaceAfterSettings = true
                 settings = false
             }
@@ -194,20 +219,6 @@ private struct TenpScreen: View {
                 .toolbar { Button("Keep going") { unlocking = false } }
             }
         }
-        .sheet(isPresented: $duration) {
-            VStack {
-                Text("How long?").font(.title2.bold())
-                Picker("Duration", selection: $minutes) {
-                    ForEach(1...1440, id: \.self) { value in
-                        Text(Duration.seconds(value * 60).formatted(.units(allowed: [.hours, .minutes]))).tag(value)
-                    }
-                }.pickerStyle(.wheel)
-                Button("Start lock") {
-                    duration = false
-                    Task { await model.lock(minutes: minutes) }
-                }.buttonStyle(.borderedProminent).controlSize(.large)
-            }.presentationDetents([.medium, .large])
-        }
         .onChange(of: phase) { value in
             if value == .active { model.reconcile(snapshot: true) }
         }
@@ -233,7 +244,6 @@ private struct TenpScreen: View {
             if locked { editingSchedule = nil }
             settings = false
             register = false
-            duration = false
             scanner.message = ""
             if !locked {
                 unlocking = false
@@ -241,6 +251,15 @@ private struct TenpScreen: View {
                 if !isTestingRecovery { history = true }
             }
         }
+    }
+
+    private struct LearningPrompt: Identifiable {
+        let id = UUID()
+        let reading: RoomReading
+    }
+
+    private var mayLearn: Bool {
+        prompts && phase == .active && model.plan.atHome == true && model.approved && !model.shielded
     }
 
     private var activeDeadline: Date? {
@@ -259,7 +278,11 @@ private struct TenpScreen: View {
             } else if !model.shielded, let next = model.nextChange {
                 LabeledContent("Next lock", value: next.formatted(.dateTime.weekday().hour().minute()))
             }
-            if let key = model.sticker { LabeledContent("Sticker", value: key.name) }
+            if !model.shielded && model.sticker?.setupComplete == true {
+                Button { settings = true } label: {
+                    Label(model.plan.home?.address ?? "Set home address", systemImage: "house")
+                }
+            } else if let key = model.sticker { LabeledContent("Sticker", value: key.name) }
         }
     }
 
@@ -269,6 +292,7 @@ private struct TenpScreen: View {
             if model.shielded { return "Enter recovery code" }
             return model.recoveryWorked ? "Finish setup" : "Start test lock"
         }
+        if model.plan.activeHabit?.kind == .reminder { return "I’m done" }
         if model.shielded { return model.plan.activeHabit == nil ? "Scan to unlock" : "Unlock early" }
         if model.sticker == nil { return "Register sticker" }
         return "Lock"
@@ -279,6 +303,7 @@ private struct TenpScreen: View {
             if model.shielded { return "key" }
             return model.recoveryWorked ? "checkmark" : "lock.fill"
         }
+        if model.plan.activeHabit?.kind == .reminder { return "checkmark" }
         return model.shielded ? "wave.3.right" : "lock.fill"
     }
 
@@ -328,14 +353,16 @@ private struct TenpScreen: View {
             }
             return
         }
-        if model.plan.activeHabit != nil {
+        if model.plan.activeHabit?.kind == .reminder {
+            model.finishReminder()
+        } else if model.plan.activeHabit != nil {
             unlocking = true
         } else if model.shielded {
             scanner.read("Hold the top of your iPhone near your sticker.") { [model] in model.scan($0) }
         } else if model.sticker == nil {
             register = true
         } else {
-            duration = true
+            Task { await model.lock(minutes: min(1440, max(1, minutes))) }
         }
     }
 }

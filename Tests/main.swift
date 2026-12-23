@@ -1,5 +1,22 @@
 import Foundation
 
+do {
+    let bathroom = UUID()
+    let hallway = UUID()
+    let now = Date(timeIntervalSinceReferenceDate: 1000)
+    var presence = RoomPresence()
+    presence.update(confirmed: bathroom, at: now, holdFor: 12)
+    precondition(presence.roomID == bathroom)
+    presence.update(confirmed: nil, at: now.addingTimeInterval(11), holdFor: 12)
+    precondition(presence.roomID == bathroom)
+    presence.update(confirmed: nil, at: now.addingTimeInterval(12), holdFor: 12)
+    precondition(presence.roomID == nil)
+    presence.update(confirmed: bathroom, at: now.addingTimeInterval(20), holdFor: 12)
+    presence.update(confirmed: hallway, at: now.addingTimeInterval(21), holdFor: 12)
+    precondition(presence.roomID == hallway)
+    print("Room presence and uncertain readings checks passed.")
+}
+
 let id = Data([1, 2, 3, 4])
 let scan = Sticker.fingerprint(family: "miFare", id: id)!
 let other = Sticker.fingerprint(family: "miFare", id: Data([4, 3, 2, 1]))!
@@ -251,3 +268,57 @@ reportPlan.sessions?.append(LockSession(start: wake.addingTimeInterval(900), end
                                         habitID: UUID(), habitName: "Run", finished: wake.addingTimeInterval(1200)))
 precondition(reportPlan.reportHabit.dailyLabel(60 * 60 * 7) == "2 runs/day")
 print("Latest habit comparison, fixed locks and planned duration passed.")
+
+let homePlace = Habit.Place(latitude: 51, longitude: 0)
+let nightDetox = Habit(name: "Night", doing: 720, windows: [Rule(start: 1260, end: 540)], place: homePlace, kind: .detox)
+var nightPlan = Schedule(habits: [nightDetox])
+precondition(!nightPlan.startScheduledHabit(now: wake))
+nightPlan.inside = [nightDetox.id]
+precondition(nightPlan.startScheduledHabit(now: wake))
+precondition(nightPlan.current?.end == wake.addingTimeInterval(3600))
+precondition(!nightPlan.resolve(.unlock, now: wake, shielded: true, windows: []))
+precondition(!nightPlan.startScheduledHabit(now: wake))
+let kitchen = UUID()
+let reminder = Habit(name: "Keys", windows: [], place: homePlace, kind: .reminder, roomID: kitchen)
+let limit = Habit(name: "Scroll", windows: [], selection: Data([1]), place: homePlace, kind: .limit, roomID: kitchen)
+var visitPlan = Schedule(habits: [reminder, limit], inside: [reminder.id, limit.id])
+precondition(visitPlan.enterRoom(kitchen, now: wake))
+let firstVisit = visitPlan.visit
+precondition(visitPlan.activeHabit == reminder)
+precondition(!visitPlan.resolve(.unlock, now: wake.addingTimeInterval(60), shielded: true, windows: []))
+precondition(visitPlan.reportHabit.minutes == 1)
+precondition(!visitPlan.enterRoom(kitchen, now: wake))
+precondition(!visitPlan.enterRoom(nil, now: wake))
+visitPlan.habits = [limit]
+precondition(!visitPlan.enterRoom(kitchen, now: wake))
+precondition(!visitPlan.trigger(window: limit.id, now: wake, shielded: false, visitID: firstVisit))
+let secondVisit = visitPlan.visit
+precondition(visitPlan.trigger(window: limit.id, now: wake, shielded: false, visitID: secondVisit))
+precondition(visitPlan.current?.end == wake.addingTimeInterval(600))
+print("Overnight detox, home gating, reminder completion and room visit thresholds passed.")
+
+let home = Schedule.Home(address: "Home", place: homePlace)
+let focus = Habit(name: "Stretch", doing: 10, windows: [Rule(start: 480, end: 490)], place: homePlace, kind: .focus)
+var homePlan = Schedule(home: home, habits: [focus, reminder, limit, placeHabit])
+homePlan.updateRegion(home.id, present: true)
+precondition(homePlan.inside == [focus.id, reminder.id, limit.id])
+precondition(homePlan.startScheduledHabit(now: wake))
+precondition(homePlan.current?.end == wake.addingTimeInterval(600))
+precondition(!homePlan.resolve(.check, now: wake.addingTimeInterval(600), shielded: true, windows: []))
+homePlan.updateRegion(placeHabit.id, present: true)
+precondition(homePlan.enterRoom(kitchen, now: wake.addingTimeInterval(601)))
+homePlan.updateRegion(home.id, present: false)
+precondition(homePlan.inside == [placeHabit.id] && homePlan.visit == nil && homePlan.roomID == nil)
+print("Shared home, independent legacy locations and focus timing passed.")
+
+var learning = RoomLearning()
+let known = Dictionary(uniqueKeysWithValues: (0..<4).map { _ in (UUID(), -50.0) })
+let shifted = known.mapValues { $0 - 12 }
+precondition(!learning.observe(known, at: wake, confirmed: true, unknown: false, stationary: true))
+for second in 1...30 {
+    precondition(!learning.observe(shifted, at: wake.addingTimeInterval(Double(second)), confirmed: false, unknown: true, stationary: true))
+}
+precondition(learning.observe(shifted, at: wake.addingTimeInterval(31), confirmed: false, unknown: true, stationary: true))
+precondition(!learning.observe(shifted, at: wake.addingTimeInterval(32), confirmed: false, unknown: true, stationary: false))
+precondition(!learning.observe(known, at: wake.addingTimeInterval(33), confirmed: false, unknown: true, stationary: true))
+print("Stable changed room readings and motion reset passed.")

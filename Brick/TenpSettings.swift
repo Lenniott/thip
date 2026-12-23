@@ -1,14 +1,23 @@
 import SwiftUI
 import UIKit
+import CoreLocation
 
 struct TenpSettings: View {
     @ObservedObject var model: Restrictions
+    let blocks: RoomBlocks
+    @AppStorage("roomLearningPrompts") private var prompts = true
+    @AppStorage("quickLockMinutes") private var minutes = 30
+    @State private var houseSetup = false
     let version: String
     @Environment(\.dismiss) private var dismiss
     @StateObject private var reader = Scanner()
     let replace: () -> Void
     @State private var matched = false
     #if DEBUG
+    @AppStorage("roomReaderLogging") private var readerLogging = false
+    @State private var readerExport: ReaderExport?
+    @State private var readerError: String?
+    @State private var exporting = false
     @AppStorage("developerMode") private var developer = false
     #endif
 
@@ -46,6 +55,27 @@ struct TenpSettings: View {
                         if !reader.message.isEmpty { Text(reader.message) }
                     }.disabled(!model.canEdit || reader.active)
                 }
+                if !model.shielded {
+                    Section("Quick Lock") {
+                        Picker("Duration", selection: $minutes) {
+                            ForEach(1...1440, id: \.self) { Text("\($0) min").tag($0) }
+                        }.pickerStyle(.navigationLink)
+                    }
+                    Section("Home") {
+                        NavigationLink("Home address") {
+                            HomeEditor(model: model, locations: model.locations)
+                        }
+                        NavigationLink {
+                            LearnRoom(monitor: blocks.monitor, tracker: blocks.monitor.rooms)
+                        } label: {
+                            Label("Learn a room", systemImage: "plus.viewfinder")
+                        }
+                        Toggle("Room learning prompts", isOn: $prompts)
+                        Button { houseSetup = true } label: {
+                            Label("House setup", systemImage: "house")
+                        }
+                    }
+                }
                 Section {
                     NavigationLink("FAQ") { FAQ() }
                     NavigationLink("Privacy policy") { PrivacyPolicy() }
@@ -53,6 +83,26 @@ struct TenpSettings: View {
                 #if DEBUG
                 Toggle("Developer mode", isOn: $developer).disabled(model.shielded)
                 if developer {
+                    Section {
+                        Toggle("Record room reader log", isOn: $readerLogging)
+                        Button("Export room reader log") {
+                            exporting = true
+                            Task {
+                                defer { exporting = false }
+                                do {
+                                    let url = try await blocks.monitor.readerLog.export()
+                                    readerExport = ReaderExport(url: url)
+                                    readerError = blocks.monitor.readerLog.errorMessage
+                                } catch { readerError = error.localizedDescription }
+                            }
+                        }.disabled(exporting)
+                        if let readerError { Text(readerError).foregroundStyle(.secondary) }
+                    } footer: {
+                        Text("Records sensor summaries, Bluetooth signal strengths, room names, predictions and test corrections on this iPhone.")
+                    }
+                    .sheet(item: $readerExport) { item in
+                        RoomLogShare(url: item.url)
+                    }
                     LabeledContent("Screen Time", value: model.permission)
                     LabeledContent("Policy", value: model.state.rawValue)
                     Text("If recovery fails, turn off thip only in Settings → Screen Time → Apps with Screen Time Access.")
@@ -60,10 +110,32 @@ struct TenpSettings: View {
                 #endif
             }
             .navigationTitle("Settings")
+            .fullScreenCover(isPresented: $houseSetup) {
+                HouseSetup(blocks: blocks, restrictions: model)
+            }
             .toolbar { Button("Done") { dismiss() } }
         }
     }
 }
+
+#if DEBUG
+private struct ReaderExport: Identifiable {
+    let url: URL
+    var id: URL { url }
+}
+
+private struct RoomLogShare: UIViewControllerRepresentable {
+    let url: URL
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        let controller = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        controller.completionWithItemsHandler = { _, _, _, _ in try? FileManager.default.removeItem(at: url) }
+        return controller
+    }
+
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
+}
+#endif
 
 struct CodeEntry: View {
     @ObservedObject var model: Restrictions
@@ -132,5 +204,56 @@ private struct FAQ: View {
                 Text("Screen Time controls which apps and websites can be blocked. Some system features remain available.")
             }
         }.navigationTitle("FAQ")
+    }
+}
+
+
+struct HomeEditor: View {
+    @ObservedObject var model: Restrictions
+    @ObservedObject var locations: HabitLocations
+    @Environment(\.dismiss) private var dismiss
+    @State private var address = ""
+    @State private var saving = false
+    @State private var error: String?
+
+    var body: some View {
+        Form {
+            Section {
+                TextField("Street, town and postcode", text: $address, axis: .vertical)
+                    .textContentType(.fullStreetAddress)
+                Button("Use current location") {
+                    locations.place = nil
+                    locations.chooseHere()
+                }
+            } footer: {
+                Text("Habits run within 150 metres of home. Allow Always location access for arrivals and departures.")
+            }
+            if let message = error ?? locations.issue ?? model.issue { Text(message).foregroundStyle(.red) }
+            Button("Save address") {
+                Task {
+                    saving = true
+                    defer { saving = false }
+                    do {
+                        let places = try await CLGeocoder().geocodeAddressString(address)
+                        guard let point = places.first?.location?.coordinate else {
+                            error = "Enter a more precise address."
+                            return
+                        }
+                        locations.requestAccess()
+                        await save(.init(latitude: point.latitude, longitude: point.longitude), label: address)
+                    } catch { self.error = "Couldn’t find that address. Check the postcode and try again." }
+                }
+            }.disabled(address.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        }
+        .navigationTitle("Home address")
+        .disabled(saving)
+        .onAppear { address = model.plan.home?.address ?? "" }
+        .onChange(of: locations.place) { _, point in
+            if let point { Task { await save(point, label: "Home") } }
+        }
+    }
+
+    private func save(_ point: Habit.Place, label: String) async {
+        if await model.setHome(.init(address: label, place: point)) { dismiss() }
     }
 }

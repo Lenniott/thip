@@ -52,3 +52,33 @@ precondition(BeaconTarget(name: "A", uuid: uuid, major: "65536", minor: "0") == 
 let target = BeaconTarget(name: "A", uuid: uuid, major: "0", minor: "65535")!
 precondition(target.matches(BeaconTarget(name: "B", uuid: uuid, major: "0", minor: "65535")!))
 print("Passed recognition, visits, gaps, restart, floor gating, floor change and beacon registration checks")
+
+// A connector is a breadcrumb in the walk, even when a neighbouring room
+// shares its floor. It must never become a recognition candidate.
+var connector = hall
+connector.connector = true
+connector.area = .upper
+engine = Recognition(rooms: [kitchen, connector], spacing: 3, seconds: 4, start: start)
+for t in 0...6 { precondition(read(t, b).room == nil) }
+for t in 12...16 { _ = read(t, a) }
+precondition(read(17, a).room?.id == kitchen.id)
+
+var corrected = kitchen
+corrected.kind = "Kitchen"
+let newSignals = [-52, -71, -92]
+let visit = SpotCheck(started: start, samples: samples(newSignals, at: start.addingTimeInterval(1)), position: .centre)
+let levels = visit.summary().levels
+corrected.learn([devices[0]: -41])
+precondition(corrected.corrections == nil)
+corrected.learn(levels)
+precondition(corrected.centre?.id == kitchen.centre?.id)
+precondition(WatchProfile(room: corrected).visits == [levels])
+precondition(WatchProfile(room: corrected).match(levels).score! < WatchProfile(room: kitchen).match(levels).score!)
+for _ in 0..<6 { corrected.learn(levels) }
+precondition(corrected.corrections?.count == 5)
+let restored = try JSONDecoder().decode([Room].self, from: JSONEncoder().encode([corrected, connector, upstairs]))
+precondition(restored.map(\.id) == [kitchen.id, connector.id, upstairs.id])
+precondition(restored[0].kind == "Kitchen" && restored[1].connector == true)
+precondition(restored[2].kind == nil && RoomInfo(restored[2]).calibrated)
+precondition(WatchProfile(room: restored[0]).visits.count == 5)
+print("Passed room order, connectors, legacy rooms and correction learning checks")

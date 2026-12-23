@@ -41,6 +41,26 @@ the timing of these actions. No automatic upload occurs.
 The app displays as tenp. The original project, scheme, bundle identifier and
 named settings store remain in place for compatibility with installed builds.
 
+## House setup
+
+Open **Settings → House setup** while unlocked. Tap a room tile and choose
+the starting floor. Hold still for eight seconds in the centre of the room.
+Tap **Okay**, then choose the next room when you get there. Hallway and Landing
+mark the walk without taking a reading. Use **Change floor** when needed.
+Tap **Finish recording** to review the rooms, rename them or remove entries.
+
+During **Test walk**, tap **Correct** to acknowledge a match. For a wrong
+match, tap **Wrong room** and choose the room you’re in. Tap the calculating
+circle to report a missed room. Both paths take an eight-second reading to
+improve recognition. End the test and use **Choose apps** to select the apps
+to block in each room. Tap **Done** in the Screen Time picker to save.
+Swipe left on a room in the app list to clear its selection.
+
+Room recognition requires iOS 17 or later. On iOS 26 or later, THIP can use a
+Live Activity to try to keep monitoring in the background. If iOS pauses
+detection, the last block stays in effect. Reopen THIP after leaving the room
+to refresh it.
+
 ## Setup and recovery
 
 1. Test only when you can interrupt app access. Start with a working app and
@@ -77,7 +97,7 @@ store’s shield settings, independently of the displayed permission.
 ## Run from Xcode
 
 1. Open `THIP.xcodeproj` in full Xcode (tested with 27.2). Use the **THIP**
-   scheme. The project targets iPhone running iOS 16 or later. No simulator,
+   scheme. The project targets iPhone running iOS 17 or later. No simulator,
    additional runtime or package installation is needed.
 2. Connect the unlocked iPhone by USB. Accept Trust and enter the passcode
    on the phone if prompted. Select the physical phone as the run destination.
@@ -126,7 +146,7 @@ the standalone Swift checks for matching, code verification and persistence.
 
 ```sh
 mkdir -p DerivedData
-xcrun swiftc -D DEBUG Shared/Schedule.swift Shared/Habit.swift Brick/ScheduleFile.swift Shared/TouchTime.swift Brick/Sticker.swift Brick/ActivityLog.swift Tests/main.swift -o DerivedData/StickerTests &&
+xcrun swiftc -D DEBUG Shared/Schedule.swift Shared/Habit.swift Brick/ScheduleFile.swift Shared/TouchTime.swift Brick/Sticker.swift Brick/ActivityLog.swift Brick/RoomPresence.swift Tests/main.swift -o DerivedData/StickerTests &&
 DerivedData/StickerTests
 ```
 

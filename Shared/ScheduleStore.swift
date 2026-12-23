@@ -19,8 +19,8 @@ enum ScheduleStore {
 
     // The extension and app must not race an unlock against a late callback.
     static func update(_ action: Schedule.Action = .check, rules: [Rule]? = nil,
-                       habits: [Habit]? = nil,
-                       window: UUID? = nil, region: (UUID, Bool)? = nil,
+                       habits: [Habit]? = nil, home: Schedule.Home? = nil,
+                       window: UUID? = nil, visit: UUID? = nil, region: (UUID, Bool)? = nil,
                        reason: String? = nil, sessionID: UUID? = nil) throws -> Schedule {
         guard let directory = FileManager.default.containerURL(
             forSecurityApplicationGroupIdentifier: "group.com.benjaminmizrany.tenp.b126eb4fc.release"
@@ -56,15 +56,20 @@ enum ScheduleStore {
         if let habits {
             guard !shielded else { throw CocoaError(.fileWriteNoPermission) }
             let unchanged = habits.filter { habit in
-                previous.habits?.contains { $0.id == habit.id && $0.place == habit.place } == true
+                previous.habits?.contains { $0.id == habit.id && $0.enabled && habit.enabled && $0.place == habit.place } == true
             }
             plan.inside = (plan.inside ?? []).intersection(unchanged.map(\.id))
             plan.habits = habits
+            if let home {
+                plan.home = home
+                plan.atHome = nil
+            }
+            if previous.habits?.filter({ $0.kind == .limit }) != habits.filter({ $0.kind == .limit }), plan.roomID != nil {
+                plan.visit = UUID()
+            }
         }
         if let (id, present) = region {
-            var inside = plan.inside ?? []
-            if present { inside.insert(id) } else { inside.remove(id) }
-            plan.inside = inside
+            plan.updateRegion(id, present: present)
         }
         switch action {
         case .unlock, .wait:
@@ -77,8 +82,19 @@ enum ScheduleStore {
         default: break
         }
         var locked = plan.resolve(action, now: now, shielded: shielded, windows: plan.windows(near: now))
+        if let (id, present) = region, !present, plan.home?.id == id, plan.activeHabit?.kind != nil {
+            locked = plan.resolve(.unlock, now: now, shielded: locked, windows: plan.windows(near: now))
+            if let rule = previous.activeHabit?.windows.first { plan.fired?[rule.id.uuidString] = nil }
+        }
+        if case .room(let room) = action {
+            let started = plan.enterRoom(room, now: now)
+            locked = locked || started
+        }
+        if !locked, case .check = action {
+            locked = plan.startScheduledHabit(now: now)
+        }
         if let window, !locked {
-            locked = plan.trigger(window: window, now: now, shielded: locked)
+            locked = plan.trigger(window: window, now: now, shielded: locked, visitID: visit)
         }
         if plan != previous {
             try JSONEncoder().encode(plan).write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])

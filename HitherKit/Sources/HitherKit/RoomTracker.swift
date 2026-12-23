@@ -1,16 +1,18 @@
 import SwiftUI
 import CoreLocation
 
-final class RoomTracker: ObservableObject {
+public final class RoomTracker: ObservableObject {
     weak var model: RoomMonitor?
     @Published private(set) var rooms: [Room] = []
-    @Published private(set) var busy = false
-    @Published private(set) var failed = false
-    @Published private(set) var active = false
+    @Published public private(set) var busy = false
+    @Published public private(set) var failed = false
+    @Published public private(set) var active = false
     @Published private(set) var pausedAt: Date?
-    @Published private(set) var seconds = 0
+    @Published public private(set) var seconds = 0
     @Published private(set) var result: RoomMatch?
-    @Published private(set) var message: String?
+    @Published public private(set) var message: String?
+    @Published public private(set) var captured: RoomInfo?
+    private var captureRoom: Room?
     @Published private(set) var confirmed = false
     @Published private(set) var testCount = 0
     let sensors = PointSensors()
@@ -38,7 +40,7 @@ final class RoomTracker: ObservableObject {
     var current: Room? { rooms.first { $0.id == target } }
     var ready: Bool { rooms.contains { !$0.outside && $0.ready } }
 
-    func reload() {
+    public func reload() {
         update { try $0.load() }
     }
 
@@ -95,10 +97,118 @@ final class RoomTracker: ObservableObject {
         }
     }
 
-    func delete(_ id: UUID) {
+    public func delete(_ id: UUID) {
         update({ [rooms] in try $0.delete(id, in: rooms) }) { [weak self] in
             self?.model?.unassign(id)
         }
+    }
+
+    public func rename(_ id: UUID, to name: String) {
+        guard rooms.contains(where: { $0.id == id }) else { return }
+        saveName(name, id: id)
+    }
+
+    private func newRoom(kind: String, area: Area) -> Room {
+        let base = kind == "Custom" ? "Room" : kind
+        var name = base
+        var number = 2
+        while rooms.contains(where: { $0.name.localizedCaseInsensitiveCompare(name) == .orderedSame }) {
+            name = "\(base) \(number)"
+            number += 1
+        }
+        var room = Room(name: name)
+        room.kind = kind
+        room.area = area
+        return room
+    }
+
+    public func addConnector(kind: String, area: Area) {
+        guard !active, !busy, !failed else { return }
+        var room = newRoom(kind: kind, area: area)
+        room.connector = true
+        saveWatchRooms(rooms + [room])
+    }
+
+    public func capture(kind: String, area: Area) {
+        beginCapture(newRoom(kind: kind, area: area))
+    }
+
+    public func learn(_ reading: RoomReading, in id: UUID) {
+        guard !active, !busy, !failed, reading.bluetoothLevels.count >= 3,
+              let index = rooms.firstIndex(where: { $0.id == id && $0.connector != true }) else { return }
+        captured = nil
+        var updated = rooms
+        updated[index].learn(reading.bluetoothLevels)
+        update({ store in
+            try store.save(updated)
+            return updated
+        }) { [self] in
+            captured = rooms.first(where: { $0.id == id }).map(RoomInfo.init)
+        }
+    }
+
+    public func correct(_ id: UUID) {
+        guard let room = rooms.first(where: { $0.id == id && $0.connector != true }) else { return }
+        beginCapture(room)
+    }
+
+    private func beginCapture(_ room: Room) {
+        guard !active, !busy, !failed else { return }
+        captured = nil
+        model?.setup(true)
+        captureRoom = room
+        start(nil, stationary: true, position: .centre)
+        if active {
+            check.calibrationRun = run
+        } else {
+            endCapture()
+        }
+    }
+
+    public func cancelCapture() {
+        guard captureRoom != nil, active else { return }
+        stop("Reading cancelled.")
+    }
+
+    private func endCapture() {
+        captureRoom = nil
+        model?.setup(false)
+    }
+
+    private func finishCapture(_ completed: SpotCheck, room: Room) {
+        let levels = completed.summary().levels
+        #if DEBUG
+        model?.readerLog.record("room.trainingSample") { session in
+            var fields = completed.point?.summary() ?? [:]
+            fields["durationSec"] = String(RoomPosition.seconds)
+            fields["startedAt"] = String(completed.started.timeIntervalSince1970)
+            fields["room"] = room.name
+            fields["roomId"] = room.id.uuidString
+            fields["bluetoothLevels"] = RoomMatch.encodedLevels(levels, launch: session)
+            fields["bleCount"] = String(completed.samples.count)
+            return fields
+        }
+        #endif
+        guard levels.count >= 3 else {
+            message = "Too few Bluetooth signals. Hold still and try again."
+            endCapture()
+            return
+        }
+        update({ [rooms] store in
+            if let index = rooms.firstIndex(where: { $0.id == room.id }),
+               room.centre != nil || room.ready {
+                var updated = rooms
+                updated[index].learn(levels)
+                try store.save(updated)
+                return updated
+            }
+            return try store.saveCalibration([completed], room: room, in: rooms)
+        }) { [self] in
+            captured = rooms.first(where: { $0.id == room.id }).map(RoomInfo.init)
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+        }
+        // A pending write keeps reconcile() paused until roomsChanged().
+        endCapture()
     }
 
     func clearCentres(_ id: UUID) {
@@ -176,13 +286,13 @@ final class RoomTracker: ObservableObject {
         confirmed = false
         result = nil
         active = true
-        let preparation = position?.preparationSeconds ?? 0
+        let preparation = captureRoom == nil ? (position?.preparationSeconds ?? 0) : 0
         check = SpotCheck(started: Date().addingTimeInterval(Double(preparation)))
         check.position = position
         check.doorway = doorway
         seconds = -preparation
         if guidedRun != nil { _ = sensors.takeInterval() }
-        else if stationary { sensors.begin(at: check.started) }
+        else if stationary { sensors.begin(at: check.started, monitoring: captureRoom != nil) }
         model?.record(stationary ? "point.started" : "room.walkStarted", ["walkId": run.uuidString, "roomId": target?.uuidString ?? "test"])
         schedule()
     }
@@ -233,6 +343,7 @@ final class RoomTracker: ObservableObject {
         if stationary && guidedRun == nil { sensors.end() }
         check.samples.removeAll()
         message = text
+        if captureRoom != nil { endCapture() }
         model?.record(stationary ? "point.interrupted" : "room.interrupted", ["walkId": run.uuidString])
     }
 
@@ -264,6 +375,10 @@ final class RoomTracker: ObservableObject {
         }
         let completed = check
         check = SpotCheck(started: Date())
+        if let captureRoom {
+            finishCapture(completed, room: captureRoom)
+            return
+        }
         if guidedRun != nil {
             if readings.isEmpty && completed.summary().levels.count < 3 {
                 message = "Too few repeated signals. Try the waist reading again."

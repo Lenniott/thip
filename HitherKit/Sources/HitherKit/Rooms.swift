@@ -42,6 +42,13 @@ struct Room: Codable, Identifiable {
     var area: Area?
     var corrections: [[UUID: Double]]?
     var neighbours: [UUID]?
+    var kind: String?
+    var connector: Bool?
+
+    mutating func learn(_ levels: [UUID: Double]) {
+        guard levels.count >= 3 else { return }
+        corrections = Array(((corrections ?? []) + [levels]).suffix(5))
+    }
 
     var hasHeightPair: Bool {
         let heights = (points ?? []).filter { $0.connectedRoom == nil && $0.position != .doorway }

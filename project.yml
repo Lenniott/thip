@@ -1,17 +1,24 @@
 name: Brick
+packages:
+  HitherKit:
+    path: HitherKit
 targets:
   Brick:
     type: application
     productName: tenp
     platform: iOS
-    deploymentTarget: "16.0"
-    sources: [Brick, Shared]
+    deploymentTarget: "17.0"
+    sources: [Brick, Shared, thip-breathing-demo.mp4]
     info:
       path: Brick/Info.plist
       properties:
         CFBundleDisplayName: thip
-        NSLocationWhenInUseUsageDescription: Choose your current location for a habit.
+        NSLocationWhenInUseUsageDescription: Choose a habit location or include location in room calibration.
         NSLocationAlwaysAndWhenInUseUsageDescription: Detect when you arrive at or leave a habit location while THIP is closed.
+        NSBluetoothAlwaysUsageDescription: Recognize calibrated rooms using nearby Bluetooth signals for room-based app blocks.
+        NSMotionUsageDescription: Use movement and floor height to help recognize calibrated rooms.
+        NSSupportsLiveActivities: true
+        UIBackgroundModes: [bluetooth-central]
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleShortVersionString: $(MARKETING_VERSION)
         LSSupportsOpeningDocumentsInPlace: false
@@ -27,6 +34,9 @@ targets:
             UTTypeTagSpecification:
               public.filename-extension: [thipschedule]
     dependencies:
+      - package: HitherKit
+      - target: ThipRoomActivity
+        embed: true
       - target: TenpReport
         embed: true
       - target: TenpReminder
@@ -55,6 +65,29 @@ targets:
         MARKETING_VERSION: "0.1"
         CURRENT_PROJECT_VERSION: "29"
         SWIFT_VERSION: "5.0"
+  ThipRoomActivity:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [RoomActivity/RoomActivity.swift, HitherKit/Widget/MonitoringAttributes.swift]
+    info:
+      path: RoomActivity/Info.plist
+      properties:
+        CFBundleDisplayName: THIP room monitoring
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.benjaminmizrany.tenp.b126eb4fc.rooms
+        DEVELOPMENT_TEAM: 988446UJ7B
+        CODE_SIGN_STYLE: Automatic
+        TARGETED_DEVICE_FAMILY: "1"
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "29"
+        SWIFT_VERSION: "5.0"
+        SKIP_INSTALL: YES
   TenpMonitor:
     type: app-extension
     platform: iOS

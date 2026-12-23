@@ -9,7 +9,7 @@ enum Attempt: Codable, Hashable {
 struct LockSession: Codable, Equatable, Identifiable {
     var id = UUID()
     let start: Date
-    let end: Date
+    var end: Date
     var habitID: UUID?
     var habitName: String?
     var reason: String?
@@ -40,12 +40,21 @@ struct Rule: Codable, Identifiable, Equatable {
 }
 
 struct Schedule: Codable, Equatable {
+    struct Home: Codable, Equatable {
+        var id = UUID()
+        var address: String
+        var place: Habit.Place
+    }
+    var home: Home?
+    var atHome: Bool?
     var habits: [Habit]?
     var inside: Set<UUID>?
     var fired: [String: Date]?
+    var roomID: UUID?
+    var visit: UUID?
     var pendingReason: String?
     var reportHabit: TouchTime.ReportUnit {
-        guard let session = sessions?.last(where: { $0.habitName != nil }),
+        guard let session = sessions?.last(where: { $0.habitName != nil && $0.end != .distantFuture }),
               let name = session.habitName else { return .init(minutes: 0, name: "") }
         let minutes = Int(session.end.timeIntervalSince(session.start) / 60)
         return .init(minutes: minutes, name: name)
@@ -95,23 +104,74 @@ struct Schedule: Codable, Equatable {
 
     var manualEnd: Date?
     var sessions: [LockSession]?
-    enum Action { case check, lock, timed(Date), unlock, wait, attempt(Attempt) }
+    enum Action { case check, room(UUID?), lock, timed(Date), unlock, wait, attempt(Attempt) }
 
     var current: LockSession? {
         guard let last = sessions?.last, last.finished == nil else { return nil }
         return last
     }
 
-    mutating func trigger(window id: UUID, now: Date, shielded: Bool) -> Bool {
+    mutating func updateRegion(_ id: UUID, present: Bool) {
+        let monitored = (habits ?? []).filter { habit in
+            habit.enabled && habit.place != nil && (habit.kind == nil ? habit.id == id : home?.id == id)
+        }
+        var active = inside ?? []
+        if present { active.formUnion(monitored.map(\.id)) }
+        else { active.subtract(monitored.map(\.id)) }
+        inside = active
+        if home?.id == id { atHome = present }
+        if home?.id == id && !present {
+            roomID = nil
+            visit = nil
+        }
+    }
+
+    mutating func enterRoom(_ room: UUID?, now: Date) -> Bool {
+        guard room != roomID else { return false }
+        roomID = room
+        visit = room == nil ? nil : UUID()
+        guard let room, current == nil,
+              let habit = habits?.first(where: { $0.kind == .reminder && $0.roomID == room && eligible($0) })
+        else { return false }
+        return begin(habit, now: now, end: .distantFuture)
+    }
+
+    func eligible(_ habit: Habit) -> Bool {
+        habit.enabled && (habit.place == nil || inside?.contains(habit.id) == true)
+    }
+
+    mutating func startScheduledHabit(now: Date) -> Bool {
+        guard current == nil else { return false }
+        for habit in habits ?? [] where eligible(habit) && (habit.kind == .focus || habit.kind == .detox) {
+            guard let rule = habit.windows.first,
+                  let span = Schedule(rules: [rule]).windows(near: now).first(where: { $0.contains(now) }),
+                  (fired?[rule.id.uuidString] ?? .distantPast) < span.lowerBound else { continue }
+            if fired == nil { fired = [:] }
+            fired?[rule.id.uuidString] = now
+            return begin(habit, now: now, end: span.upperBound)
+        }
+        return false
+    }
+
+    mutating func trigger(window id: UUID, now: Date, shielded: Bool, visitID: UUID? = nil) -> Bool {
+        if let visitID {
+            guard !shielded, current == nil, visitID == visit, let roomID,
+                  let habit = habits?.first(where: { $0.id == id && $0.kind == .limit && $0.roomID == roomID && eligible($0) })
+            else { return false }
+            return begin(habit, now: now, end: now.addingTimeInterval(Double(habit.minutes * 60)))
+        }
         guard !shielded, current == nil,
-              let habit = habits?.first(where: { $0.enabled && $0.windows.contains { $0.id == id } }),
+              let habit = habits?.first(where: { $0.kind == nil && $0.enabled && $0.windows.contains { $0.id == id } }),
               habit.place == nil || inside?.contains(habit.id) == true,
               let rule = habit.windows.first(where: { $0.id == id }),
               let span = Schedule(rules: [rule]).windows(near: now).first(where: { $0.contains(now) }),
               (fired?[id.uuidString] ?? .distantPast) < span.lowerBound else { return false }
         fired = (fired ?? [:]).filter { $0.value > now.addingTimeInterval(-86400) }
         fired?[id.uuidString] = now
-        let end = now.addingTimeInterval(Double(habit.minutes * 60))
+        return begin(habit, now: now, end: now.addingTimeInterval(Double(habit.minutes * 60)))
+    }
+
+    private mutating func begin(_ habit: Habit, now: Date, end: Date) -> Bool {
         _ = resolve(.timed(end), now: now, shielded: false, windows: [])
         let index = (sessions?.count ?? 1) - 1
         sessions?[index].habitID = habit.id
@@ -155,7 +215,7 @@ struct Schedule: Codable, Equatable {
                 let target = now.addingTimeInterval(600)
                 deadline = min(target, manual ? manualEnd ?? target : active?.upperBound ?? target)
             }
-        case .check, .attempt: break
+        case .check, .room, .attempt: break
         }
         scheduled = !manual && active != nil && skippedUntil == nil
         if !manual && !scheduled { deadline = nil }
@@ -164,6 +224,7 @@ struct Schedule: Codable, Equatable {
         if let session = current, session.end <= now || end != session.end {
             let index = (sessions?.count ?? 1) - 1
             let finish = min(session.end, min(now, previousDeadline ?? now))
+            if session.end == .distantFuture { sessions?[index].end = finish }
             sessions?[index].finished = finish
             if finish < session.end { sessions?[index].reason = pendingReason }
             pendingReason = nil

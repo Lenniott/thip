@@ -45,7 +45,7 @@ struct Home: View {
 Read the published value from the subscription. A reading arrives roughly once per second while the app receives callbacks. Check its timestamp before using a cached reading. Missing signals and ambiguous matches can yield nil. A gap over two seconds resets the evidence window.
 
 - `candidate` and `dwell` give the latest candidate and its continuous duration in seconds. For custom timing, check these on each reading and track the last room acted on in your app.
-- `room` is the floor-eligible vote winner. `windowSeconds` defaults to 8 and can be changed from 1 to 60. A window winner can briefly differ from the newest candidate.
+- `room` is the floor-eligible vote winner. `windowSeconds` defaults to 3 and can be changed from 1 to 60. A window winner can briefly differ from the newest candidate.
 - `arrival` is present on the reading that passes Hither's first-seen, vote and floor checks. It requires a different confirmed room before another visit, including across restarts. The package records the visit even if the host skips its action. There are no built-in notifications, schedules or cooldowns.
 - `bluetoothLevels`, `relativeHeight`, `floorHint`, `moving`, `sensors`, `beacons` and `beaconSamples` expose the supporting observations. Use `beacon.target.roomID` and optional `beacon.rssi` for app-specific conditions. `monitor.steps` and `monitor.distanceMetres` are cumulative in Watch mode.
 

@@ -11,8 +11,11 @@ struct PrivacyPolicy: View {
                 Text("When you start a scan, thip reads the sticker’s identifier. During setup a protected local draft holds the code until you save or discard it. After saving, thip stores your sticker name and one-way hashes of the identifier and recovery code. It doesn’t write to the sticker.")
             }
             Section("Habits") {
-                Text("THIP stores habit windows, app selections, notes, video links and early unlock reasons on your phone. Location access lets THIP check whether you’re near a saved place.")
-                Text("Playing a video connects to its provider. Sharing a habit includes its name, times, trigger duration, note and video link.")
+                Text("THIP stores habit windows, app selections, notes, video links and early unlock reasons on your phone. THIP stores your home address and coordinates on your phone. Address lookup uses Apple’s geocoding service. Location access lets THIP check whether you’re near home.")
+                Text("Loading a video connects to its provider. Sharing a habit includes its name, times, trigger duration, note and video link.")
+            }
+            Section("Room blocks") {
+                Text("Room calibration uses nearby Bluetooth signals and motion. Calibrations, diagnostics and your blocked app selections stay on your iPhone.")
             }
             Section("App usage") {
                 Text("The report uses your most recent habit name and duration to show time spent in apps over the last seven days. thip doesn’t store this usage report in your lock history.")
@@ -23,6 +26,7 @@ struct PrivacyPolicy: View {
             #if DEBUG
             Section("Diagnostics") {
                 Text("thip keeps the last 500 events on your iPhone, including times, software versions, permission changes and scan outcomes. The log excludes sticker names, identifiers and recovery codes.")
+                Text("Developer mode can also record room predictions, room names, sensor summaries and test corrections for export.")
                 Text("If you export a log, you choose where to send it. The recipient or service you choose controls that copy.")
             }
             #endif

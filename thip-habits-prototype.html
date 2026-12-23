@@ -1,0 +1,491 @@
+<!doctype html>
+<!-- THIP mobile habits prototype. Changes last for this session. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>THIP · Habits prototype</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;--pink:#c51c55;--grey:#686871;--line:#e3e3e8;color:#202022;background:#efeff2}
+body,h1,h2,h3,p{margin:0}
+button,select,input{font:inherit;color:inherit;background:none;border:0;padding:0;min-width:0}
+button,select,summary{cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #487be1;outline-offset:-2px}
+a,button.primary,.add,.toolbar button,.sheetbar button{color:var(--pink);text-decoration:none}
+header,main{max-width:1150px;margin:auto;padding:0 24px}
+header,.status,.toolbar,.row,.sheetbar,.habit,.edit{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding-block:24px;flex-wrap:wrap}
+h1{font-size:23px;letter-spacing:-.9px}
+h1 b{color:var(--pink);margin-right:12px}
+header a{font-size:14px;font-weight:600}
+main{display:grid;grid-template-columns:minmax(0,400px) minmax(0,300px);justify-content:center;gap:44px;padding-bottom:92px}
+.phone{position:relative;border:6px solid #242427;border-radius:43px;overflow:hidden;background:#f5f5f9;height:clamp(620px,calc(100dvh - 112px),770px);box-shadow:0 10px 22px #19142110;display:flex;flex-direction:column}
+.status{padding:13px 24px 6px;font-size:13px;font-weight:700;position:relative}
+.status:before{content:"";width:91px;height:24px;background:#202022;position:absolute;left:50%;transform:translateX(-50%);border-radius:16px}
+.phone:after{content:"";width:108px;height:4px;border-radius:5px;margin:10px auto 8px;background:#17171a;flex:none;z-index:2}
+#view{flex:1;overflow:auto;scrollbar-width:none;padding:0 18px 22px}
+.toolbar{padding-top:6px;min-height:50px}
+.toolbar button{font-weight:500;min-height:44px;display:flex;align-items:center;gap:5px;font-size:15px}
+.toolbar .plus{font-size:30px;justify-content:center;width:40px;margin-right:-8px}
+h2{font-size:33px;letter-spacing:-1.3px;margin:3px 0 17px}
+h3,legend{font-size:13px;text-transform:uppercase;font-weight:450;color:var(--grey);margin:23px 0 7px;padding:0 13px}
+.group{background:white;border-radius:13px;overflow:hidden}
+.row,.habit,.add,summary{min-height:48px;padding:10px 14px;width:100%;text-align:left}
+.group>*+*,.app-options>*+*,[data-time] .row,details[open] .app-options{border-top:1px solid var(--line)}
+.row span,.edit span,.habit .edit{flex:1;min-width:0;overflow-wrap:anywhere}
+small,.note{display:block;color:var(--grey);font-size:13px;line-height:1.36;margin-top:4px;overflow-wrap:anywhere}
+.note{margin:7px 13px}
+.habit{padding-block:0}
+.edit{text-align:left;min-height:66px;padding:13px 0;line-height:1.25;font-weight:550}
+.edit small{font-weight:400}
+.add{font-size:16px}
+.toggle{width:49px;height:30px;padding:2px;border-radius:22px;background:#dedee3;flex:none}
+.toggle:after{content:"";display:block;background:white;width:26px;height:26px;border-radius:50%;box-shadow:0 1px 4px #0003}
+.toggle[aria-checked=true]{background:#34c759}
+.toggle[aria-checked=true]:after{transform:translateX(19px)}
+.symbol{width:32px;height:32px;border-radius:8px;background:#ffe4ec;color:var(--pink);display:grid;place-items:center;flex:none}
+.symbol svg{width:21px;height:21px}
+.chevron{color:#acacb3;font-size:22px;font-weight:400}
+.row select,.row input{max-width:65%;text-align:right;color:var(--grey);min-height:28px}
+.row input[type=time]{background:#efeff3;padding:3px 7px;border-radius:7px;color:inherit}
+.row input[type=checkbox]{width:20px;height:20px;accent-color:var(--pink)}
+.row input.wide{max-width:100%;width:100%;color:inherit;text-align:left}
+.sheetbar{padding:8px 14px;position:sticky;top:0;background:#f5f5f9;z-index:1}
+.sheetbar button{min-height:44px}
+.sheetbar strong{font-size:17px}
+.primary{font-weight:650}
+dialog{position:absolute;inset:0;width:100%;max-width:none;height:100%;max-height:none;border:0;background:#0005;padding:38px 0 0;color:inherit;overflow:hidden}
+.sheet{background:#f5f5f9;border-radius:19px 19px 0 0;height:100%;overflow:auto;scrollbar-width:none;padding-bottom:30px}
+.sheet-body{padding:0 16px}
+.sheet-body h3:first-child{margin-top:6px}
+details.group{margin-top:16px}
+summary{color:var(--pink);line-height:1.6}
+summary span{float:right;color:var(--grey)}
+.days{display:flex;justify-content:space-between;padding:9px 6px;gap:3px}
+.days label{flex:1;text-align:center;position:relative}
+.days input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+.days span{display:block;line-height:36px;border-radius:18px;font-size:14px}
+.days input:checked+span{background:var(--pink);color:white}
+.days input:focus-visible+span{outline:2px solid blue}
+.row input[type=number]{width:56px;background:#efeff3;padding:5px;border-radius:6px}
+.row textarea{width:100%;border:none;font:inherit;resize:vertical}
+.timer{margin:18px auto;border:7px solid var(--pink);width:152px;height:152px;border-radius:50%;display:grid;place-content:center;text-align:center;font-size:28px;font-weight:600}
+.timer small{color:var(--pink);font-size:16px}
+[data-error]{color:#a51540}
+.announce{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+[hidden]{display:none!important}
+@media(max-width:800px){
+ main{grid-template-columns:minmax(0,400px);gap:0;padding-inline:10px}
+ header{max-width:420px;padding:14px 16px}
+ .phone{height:clamp(565px,calc(100dvh - 82px),760px)}
+
+ aside{padding:18px 8px 0}
+}
+@media(max-width:370px){#view{padding-inline:12px}.sheet-body{padding-inline:10px}.row,.habit{padding-inline:10px}.sheetbar{font-size:15px}.sheetbar strong{font-size:15px}}
+
+.choice{padding:16px 13px;font-weight:550}
+.choice small{font-weight:400}
+.cta{display:block;background:var(--pink);color:white;border-radius:13px;width:100%;padding:14px;margin:20px 0;font-weight:600}
+.preview{text-align:center;padding-top:20px;overflow-wrap:anywhere}
+.preview p{margin:12px 0;line-height:1.45}
+.preview video,.preview iframe{border:0;width:100%;aspect-ratio:16/9;border-radius:12px;background:#222}
+.preview a{display:block;padding:12px}
+.demo{margin-top:15px}
+.demo summary{padding-left:0}
+[data-error]:empty{display:none}
+.brand{display:flex;align-items:center;gap:10px;margin:10px 0 20px}
+.brand img{background:white;border-radius:13px;width:51px;height:51px}
+.brand strong{font-size:26px;letter-spacing:-1px}
+.brand small{font-size:12px;margin:0}
+.brand button{font-size:25px;color:var(--pink);margin-left:auto;min-width:40px;min-height:44px}
+.tabs{display:flex;padding:3px;border-radius:10px;background:#e5e5ea;margin:17px 0 12px}
+.tabs button{flex:1;border-radius:8px;padding:7px;font-size:14px;font-weight:600}
+.tabs [aria-pressed=true]{background:white;box-shadow:0 1px 3px #0002}
+.shield{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-height:100%;padding:20px;overflow-wrap:anywhere}
+.shield p{color:var(--grey);line-height:1.4}
+.shield h2,.preview h2{font-size:26px;letter-spacing:-.7px}
+.shield strong{color:#ff2d55;font-size:68px}
+.shield .cta{background:#f22a5b;border-radius:30px}
+.preview .timer{height:auto;width:auto;border:none;font-size:34px;font-variant-numeric:tabular-nums;color:var(--pink);margin:8px auto 14px}
+.preview .resource{text-align:left;padding:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+aside h2{font-size:18px;letter-spacing:-.5px;margin:15px 0}
+aside .row{font-size:15px}
+#view:has(.shield){background:linear-gradient(#fdf6f8,#f4eef2)}
+.sheet-body .cta{margin:12px 0}
+.sheet-body textarea{line-height:1.4}
+.row input[type=checkbox]{flex:none}
+.sample{color:var(--pink);font-size:15px}
+.sample[aria-pressed=true]:after{content:'✓'}
+</style>
+</head>
+<body>
+<header><h1><b>THIP</b>Habits</h1><a href="thip-house-onboarding.html" target="_blank" rel="noopener">House setup ↗</a></header>
+<main>
+  <div class="phone">
+    <div class="status">9:41<span aria-hidden="true">▮▮▮ ▰</span></div>
+    <div id="view"></div>
+    <dialog id="editor" aria-labelledby="editor-title"></dialog>
+  </div>
+  <aside><h2>Preview a block</h2><div class="group" id="examples"></div>
+    <small class="note">Choose a habit to simulate opening a blocked app.</small>
+    <details class="demo"><summary>Test a trigger</summary><div id="controls"></div></details>
+  </aside>
+</main>
+<div id="announcement" class="announce" role="status"></div>
+<script>
+const apps = ['Instagram','TikTok','YouTube','Reddit','Safari','Music','Maps','Phone','Clock','Podcasts']
+const rooms = ['Bedroom','Bathroom','Kitchen','Study','Lounge']
+const days = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']
+function escapeText(value) {
+  const span = document.createElement('span')
+  span.textContent = value
+  return span.innerHTML.replaceAll('"', '&quot;')
+}
+function toggle(habit) {
+  return `<button type="button" class="toggle" role="switch" aria-label="${escapeText(habit.title)} enabled"
+    aria-checked="${habit.enabled}" data-toggle="${habit.id}"></button>`
+}
+const demo = { address:'24 Birch Lane, Bristol', location:'home', room:'Kitchen', time:'07:15',
+  day:'Monday', app:'Instagram', usage:2 }
+function choices(values) { return Object.fromEntries(values.map(value=>[value,value])) }
+function locationGate() {
+  return `<div class="group">
+    <label class="row">Location<select data-demo="location">${options({home:'At home',away:'Away',unknown:'Unknown'},demo.location)}</select></label>
+    <label class="row">Room<select data-demo="room">${options({'':'Unknown',...choices(rooms)},demo.room)}</select></label>
+    <label class="row">Day<select data-demo="day">${options(choices(days),demo.day)}</select></label>
+    <label class="row">Time<input type="time" data-demo="time" value="${demo.time}"></label>
+    <label class="row">App<select data-demo="app">${options(choices(apps),demo.app)}</select></label>
+    <label class="row">Minutes used<input type="number" min="0" max="1440" data-demo="usage" value="${demo.usage}"></label>
+    <button class="add" id="test">Test trigger</button>
+    </div><p class="note" id="result"></p>`
+}
+function minutes(time) {
+  const [hour,minute]=time.split(':').map(Number)
+  return hour*60+minute
+}
+function options(values, selected) {
+  return Object.entries(values).map(([value, label]) =>
+    `<option value="${value}"${selected === value ? ' selected' : ''}>${label}</option>`).join('')
+}
+function numberRow(label,key,value,min=0,max=240) {
+  return `<label class="row">${label}<span style="text-align:right"><input type="number" name="${key}" min="${min}" max="${max}" value="${value}" required> min</span></label>`
+}
+const view = document.querySelector('#view')
+const editor = document.querySelector('#editor')
+const categories = {
+  Social:['Instagram','TikTok','Reddit'],
+  Video:['YouTube','TikTok'],
+  Browsing:['Safari']
+}
+const templates = {
+  detox:{label:'Detox schedule',hint:'Block my phone at home between two times.',start:'21:00',end:'07:00',days},
+  focus:{label:'Focus time',hint:'Start an activity at a set time and open its video.',start:'07:30',days,duration:10,video:'',note:'',sample:false},
+  task:{label:'Room reminder',hint:'Tell me what to do when I enter a room. Block until I’m done.',room:'Kitchen',speak:true},
+  limit:{label:'Room app limit',hint:'Block after I spend a few minutes in certain apps in a room.',room:'Bathroom',category:'Social',threshold:2,duration:10}
+}
+const habits = [
+  {kind:'detox',title:'Evening detox'},
+  {kind:'focus',title:'Morning stretches',days:days.slice(0,5),allowed:['Music'],sample:true,
+   note:'Roll your shoulders back and reach overhead. Breathe in as the circle grows and out as it shrinks.'},
+  {kind:'task',title:'Take your vitamins',room:'Kitchen'},
+  {kind:'limit',title:'Stop toilet scrolling'}
+].map((habit,id)=>({...templates[habit.kind],enabled:true,allowed:[],...habit,id}))
+let clock
+function repeatLabel(h) {
+  if (h.days.length===7) return 'Daily'
+  if (h.days.join()===days.slice(0,5).join()) return 'Weekdays'
+  return h.days.map(day=>day.slice(0,3)).join(', ')
+}
+function summary(h) {
+  switch (h.kind) {
+    case 'detox': return repeatLabel(h)+' · '+h.start+'–'+h.end
+    case 'focus': return repeatLabel(h)+' at '+h.start+' · '+h.duration+' min'+(h.video||h.sample?' · Video':'')
+    case 'task': return h.room+' · Until I’m done'
+    case 'limit': return h.room+' · After '+h.threshold+' min of '+h.category.toLowerCase()+' apps, block for '+h.duration+' min'
+  }
+}
+let tab='habits'
+let recent
+const defaultQuickLockMinutes=30
+const quickLockKey='thip.prototype.quickLockMinutes'
+let quickLockMinutes=defaultQuickLockMinutes
+try {
+  const savedMinutes=Number(localStorage.getItem(quickLockKey))
+  if (Number.isInteger(savedMinutes) && savedMinutes>=1 && savedMinutes<=1440) quickLockMinutes=savedMinutes
+} catch {
+  // The prototype can still run when the browser disables storage.
+}
+const log=[]
+function brand(settings=true) {
+  return `<div class="brand"><img src="Brick/Assets.xcassets/TenpLogo.imageset/tenp_logo.svg" alt="">
+    <div><strong>THIP</strong><small>Touch humans, ignore phones</small></div>
+    ${settings?'<button aria-label="Settings" data-settings>⚙</button>':''}</div>`
+}
+function render() {
+  const list=habits.map(h=>`<div class="habit">
+      <button class="edit" data-edit="${h.id}"><span>${escapeText(h.title)}<small>${summary(h)}</small></span><b class="chevron">›</b></button>
+      ${toggle(h)}</div>`).join('')
+  const history=log.map(name=>`<div class="row"><span>${escapeText(name)}<small>Completed</small></span></div>`).join('')
+  view.innerHTML=brand()+`
+    <div class="group">
+      <div class="row"><strong style="font-size:21px">Unlocked</strong><small id="status"></small></div>
+      <button class="row" data-home><span>${escapeText(demo.address)||'Set home address'}</span><b class="chevron">›</b></button>
+    </div>
+    <div class="tabs"><button data-tab="habits" aria-pressed="${tab==='habits'}">Habits</button>
+      <button data-tab="log" aria-pressed="${tab==='log'}">Log</button></div>
+    ${tab==='habits'?`
+      ${recent?`<button class="cta" data-preview="${recent.id}">Try ${escapeText(recent.title)}</button>`:''}
+      <div class="group"><button class="add" data-add>＋ Add habit</button>${list}</div>`:
+      `<div class="group">${history||'<p class="row">No completed habits yet.</p>'}</div>`}
+    <button class="cta" data-lock>Lock</button>`
+  document.querySelector('#examples').innerHTML=habits.map(h=>`<button class="row" data-preview="${h.id}"><span>${escapeText(h.title)}</span><b class="chevron">›</b></button>`).join('')
+  updateDemo()
+}
+function showSheet(title,content,save=false) {
+  editor.innerHTML=`<form class="sheet">
+    <div class="sheetbar"><button type="button" data-close>${save?'Cancel':'Close'}</button>
+    <strong id="editor-title">${title}</strong>${save?'<button class="primary">Save</button>':'<span></span>'}</div>
+    <div class="sheet-body">${content}</div></form>`
+  view.inert=true
+  if (!editor.open) editor.show()
+  return editor.querySelector('form')
+}
+function closeSheet(){
+  editor.close()
+  editor.replaceChildren()
+  view.inert=false
+}
+function openSettings() {
+  const form=showSheet('Settings',`
+    <h3>Quick Lock</h3>
+    <div class="group">${numberRow('Duration','quickLockMinutes',quickLockMinutes,1,1440)}</div>
+    <p class="note">Tap Lock to start this countdown.</p>
+    <h3>Home</h3>
+    <div class="group">
+      <label class="row"><input class="wide" name="address" aria-label="Home address" value="${escapeText(demo.address)}" placeholder="Street, town and postcode"></label>
+      <a class="row" href="thip-house-onboarding.html?learn=manual" target="_blank" rel="noopener"><span>Learn a room<small>Add a reading to an existing room</small></span><b class="chevron">›</b></a>
+      <a class="row" href="thip-house-onboarding.html" target="_blank" rel="noopener"><span>House setup<small>Record rooms and test recognition</small></span><b class="chevron">›</b></a>
+    </div>`,true)
+  form.onsubmit=event=>{
+    event.preventDefault()
+    quickLockMinutes=form.elements.quickLockMinutes.valueAsNumber
+    try {
+      localStorage.setItem(quickLockKey,String(quickLockMinutes))
+    } catch {
+      // Keep the new duration for the current session.
+    }
+    demo.address=form.elements.address.value.trim()
+    closeSheet()
+    render()
+  }
+}
+function pickHabit() {
+  showSheet('New habit',`<h2>What would help?</h2><div class="group">${Object.entries(templates).map(([key,t])=>
+    `<button type="button" class="row choice" data-kind="${key}"><span>${t.label}<small>${t.hint}</small></span><b class="chevron">›</b></button>`).join('')}</div>`)
+}
+function schedule(h) {
+  return `<h3>When I’m home</h3><div class="group">
+    <div class="days">${days.map(day=>`<label><input type="checkbox" name="days" aria-label="${day}" value="${day}" ${h.days.includes(day)?'checked':''}><span>${day.slice(0,2)}</span></label>`).join('')}</div>
+    <label class="row">${h.kind==='detox'?'Block from':'Start at'}<input type="time" name="start" value="${h.start}" required></label>
+    ${h.kind==='detox'?`<label class="row">Until<input type="time" name="end" value="${h.end}" required></label>`:numberRow('Focus for','duration',h.duration,1)}
+  </div>`
+}
+function fields(h) {
+  const room=`<select name="room">${options(choices(rooms),h.room)}</select>`
+  switch(h.kind) {
+    case 'detox': return schedule(h)
+    case 'focus': return schedule(h)+`<h3>Resources</h3>
+      <div class="group">
+        <label class="row"><textarea rows="3" name="note" aria-label="Note to myself" placeholder="Note to myself">${escapeText(h.note)}</textarea></label>
+        <label class="row"><input type="url" name="video" class="wide" aria-label="Video URL" placeholder="YouTube or direct video link" value="${escapeText(h.video)}"></label>
+        <button type="button" class="row sample" aria-pressed="${h.sample}">Use breathing demo video</button>
+      </div>`
+    case 'task': return `<div class="group"><label class="row">When I enter ${room}</label>
+      <label class="row">Read aloud<input type="checkbox" name="speak" ${h.speak?'checked':''}></label></div>
+      <p class="note">Apps stay blocked until you tap “I’m done”.</p>`
+    case 'limit': return `<h3>If I’m in this room</h3><div class="group">
+      <label class="row">Room ${room}</label>
+      <label class="row">And I use<select name="category">${options(choices(Object.keys(categories)),h.category)}</select></label>
+      ${numberRow('For','threshold',h.threshold,1)}</div><p class="note" data-category></p>
+      <h3>Then</h3><div class="group">${numberRow('Block for','duration',h.duration,1)}</div>`
+  }
+}
+function editHabit(kind,existing) {
+  const h=existing||{...templates[kind],kind,title:'',allowed:[],enabled:true,id:habits.length}
+  const label={task:'What should I remind you to do?',focus:'What do you want to do?',limit:'Habit name',detox:'Schedule name'}[kind]
+  const form=showSheet(h.label,`<h3>${label}</h3>
+    <div class="group"><label class="row"><input class="wide" name="title" aria-label="${label}" maxlength="90" value="${escapeText(h.title)}" placeholder="${escapeText(habits.find(item=>item.kind===kind).title)}" required></label></div>
+    ${kind==='task'?'<br>':''}${fields(h)}
+    <details class="group"><summary>Keep available <span id="count"></span></summary>
+    <p class="note">Choose up to two apps. All others will be blocked.</p>
+    <div class="app-options">${apps.map(app=>`<label class="row">${app}<input name="allowed" type="checkbox" value="${app}" ${h.allowed.includes(app)?'checked':''}></label>`).join('')}</div></details>
+    <p class="note" role="alert" data-error></p>`,true)
+  const sample=form.querySelector('.sample')
+  if(sample){
+    sample.onclick=()=>{
+      const selected=sample.getAttribute('aria-pressed')==='true'
+      sample.setAttribute('aria-pressed',!selected)
+      if(!selected) form.elements.video.value=''
+    }
+    form.elements.video.oninput=()=>sample.setAttribute('aria-pressed',false)
+  }
+  function refresh(){
+    const count=form.querySelectorAll('[name=allowed]:checked').length
+    form.querySelector('#count').textContent=count?count+' of 2':'None'
+    for(const input of form.elements.allowed) input.disabled=count===2&&!input.checked
+    if(kind==='limit') form.querySelector('[data-category]').textContent=categories[form.elements.category.value].join(', ')
+    form.querySelector('[data-error]').textContent=''
+  }
+  refresh()
+  form.oninput=refresh
+  form.onsubmit=event=>{
+    event.preventDefault()
+    const data=new FormData(form)
+    const saved={...h,...Object.fromEntries(data),title:data.get('title').trim(),allowed:data.getAll('allowed')}
+    if(sample) saved.sample=sample.getAttribute('aria-pressed')==='true'
+    if(h.days) saved.days=data.getAll('days')
+    if(kind==='task') saved.speak=data.has('speak')
+    const error=form.querySelector('[data-error]')
+    if(!saved.title) error.textContent='Enter a name or reminder.'
+    else if(saved.days && !saved.days.length) error.textContent='Choose at least one day.'
+    else if(kind==='detox' && saved.start===saved.end) error.textContent='Choose different start and end times.'
+    else if(saved.video && !saved.video.startsWith('https://')) error.textContent='Use an HTTPS video link.'
+    if(error.textContent){error.scrollIntoView({block:'nearest'});return}
+    habits[saved.id]=saved
+    recent=saved
+    closeSheet()
+    render()
+    view.scrollTop=0
+    view.querySelector('[data-preview]').focus({preventScroll:true})
+    document.querySelector('#announcement').textContent=saved.title+' saved'
+  }
+}
+function lengthInMinutes(h) {
+  return h.kind==='detox'?(minutes(h.end)-minutes(h.start)+1440)%1440:Number(h.duration)
+}
+function matches(h) {
+  if(!h.enabled || !demo.address || demo.location!=='home') return false
+  if(h.kind==='task') return h.room===demo.room
+  if(h.kind==='limit') return h.room===demo.room && categories[h.category].includes(demo.app) && Number(demo.usage)>=Number(h.threshold)
+  if(!demo.time) return false
+  const day=(days.indexOf(demo.day)+(demo.time<h.start?6:0))%7
+  return h.days.includes(days[day]) && elapsed(h)<lengthInMinutes(h)
+}
+function elapsed(h) {
+  return (minutes(demo.time)-minutes(h.start)+1440)%1440
+}
+function updateDemo(){
+  const home=demo.address && demo.location==='home'
+  if(view.querySelector('#status')) view.querySelector('#status').textContent=home?'Habits run only at home':'Habits paused'
+  const matching=habits.filter(matches)
+  document.querySelector('#result').textContent=matching.length?matching.map(h=>h.title).join(' · '):'No matching habit'
+  document.querySelector('#test').disabled=!matching.length
+}
+function videoPlayer(source) {
+  if(!source) return '<video src="thip-breathing-demo.mp4" aria-label="Breathing guide" autoplay muted loop playsinline controls></video>' 
+  const url=new URL(source)
+  const host=url.hostname.replace(/^www\./,'')
+  const id=url.searchParams.get('v')||url.pathname.split('/').pop()
+  const youtube=['youtube.com','m.youtube.com','youtu.be'].includes(host)
+  const player=youtube && /^[\w-]{11}$/.test(id)
+    ? `<iframe title="Focus video" allow="autoplay; fullscreen" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1"></iframe>`
+    : `<video src="${escapeText(source)}" autoplay playsinline controls></video>`
+  return player+`<a href="${escapeText(source)}" target="_blank" rel="noopener">Open original video ↗</a>`
+}
+function preview(h,live=false) {
+  if(editor.open) closeSheet()
+  clearInterval(clock)
+  window.speechSynthesis?.cancel()
+  const task=h.kind==='task'
+  const quickLock=h.kind==='quick'
+  const remaining=lengthInMinutes(h)-(live && h.days?elapsed(h):0)
+  const end=Date.now()+remaining*60000
+  const blocked=[demo.app,...apps].find(app=>!h.allowed.includes(app))
+  function finish(){
+    clearInterval(clock)
+    window.speechSynthesis?.cancel()
+    log.unshift(h.title)
+    recent=null
+    if(editor.open) closeSheet()
+    view.innerHTML=brand(false)+`<div class="preview"><h2>Block ended</h2><p>Your apps are available again.</p><button class="cta" data-done>Back to home</button></div>`
+    view.scrollTop=0
+    view.querySelector('[data-done]').onclick=()=>{tab='habits';render()}
+  }
+  function tick(){
+    const seconds=Math.ceil((end-Date.now())/1000)
+    if(seconds<=0){finish();return}
+    const timer=view.querySelector('.timer')
+    if(timer) timer.textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
+  }
+  if(!task) clock=setInterval(tick,1000)
+  if(task && h.speak && window.speechSynthesis) speechSynthesis.speak(new SpeechSynthesisUtterance(h.title))
+  function showCountdown(){
+    view.innerHTML=brand(false)+`<div class="preview">
+      <h2>${escapeText(h.title)}</h2>
+      ${task?'<p>Apps are blocked until you finish.</p>':'<div class="timer"></div>'}
+      ${h.video||h.sample?videoPlayer(h.video):''}
+      ${h.note?`<p class="group resource">${escapeText(h.note)}</p>`:''}
+      <p class="note">${h.allowed.length?'Available · '+h.allowed.join(', '):'All apps blocked'}</p>
+      <button type="button" class="cta" data-finish>${task?'I’m done':'Skip to end'}</button></div>`
+    view.scrollTop=0
+    view.querySelector('[data-finish]').onclick=finish
+    if(!task) tick()
+  }
+  if (quickLock) {
+    showCountdown()
+    return
+  }
+  view.innerHTML=`<div class="shield"><strong aria-hidden="true">♥</strong>
+    <h2>${escapeText(h.title)}</h2>
+    <p>${blocked} is blocked. ${task?'Finish your task in THIP.':'Open THIP for your timer'+(h.kind==='focus'?' and resources':'')+'.'}</p>
+    <button class="cta" data-return>Open THIP</button>
+    <button class="sample" data-exit>End preview</button></div>`
+  view.scrollTop=0
+  view.querySelector('[data-exit]').onclick=()=>{clearInterval(clock);window.speechSynthesis?.cancel();render()}
+  view.querySelector('[data-return]').onclick=showCountdown
+}
+document.querySelector('#controls').innerHTML=locationGate()
+document.querySelector('#controls').oninput=event=>{
+  demo[event.target.dataset.demo]=event.target.value
+  updateDemo()
+}
+document.querySelector('#test').onclick=()=>preview(habits.find(matches),true)
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape' && editor.open) closeSheet()
+})
+document.addEventListener('click',event=>{
+  const button=event.target.closest('button')
+  if(!button) return
+  const data=button.dataset
+  if('close' in data) closeSheet()
+  if(data.tab){tab=data.tab;render()}
+  if('lock' in data) preview({kind:'quick',title:'Quick Lock',duration:quickLockMinutes,allowed:[]})
+  if('settings' in data) openSettings()
+  if('add' in data) pickHabit()
+  if(data.kind) editHabit(data.kind)
+  if(data.edit) editHabit(habits[data.edit].kind,habits[data.edit])
+  if(data.preview) preview(habits[data.preview])
+  if(data.toggle){
+    const habit=habits[data.toggle]
+    habit.enabled=!habit.enabled
+    button.setAttribute('aria-checked',habit.enabled)
+    updateDemo()
+  }
+  if('home' in data){
+    const form=showSheet('Home address',`<div class="group"><label class="row"><input class="wide" name="address" aria-label="Home address" value="${escapeText(demo.address)}" placeholder="Street, town and postcode"></label></div>
+      <p class="note">Habits pause when you’re away or your location is unknown.</p>`,true)
+    form.onsubmit=event=>{
+      event.preventDefault()
+      demo.address=form.elements.address.value.trim()
+      closeSheet()
+      render()
+    }
+  }
+})
+render()
+</script>
+</body>
+</html>
